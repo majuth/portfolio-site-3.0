@@ -139,7 +139,6 @@ function About() {
             {education.school}, {education.years}<br />
             {education.honours}
           </p>
-          <p className="extra">{education.extra}</p>
         </div>
         <div className="links">
           <a className="primary" href={LINKS.resume} {...external}>Resume</a>

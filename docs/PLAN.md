@@ -29,9 +29,8 @@ All of it lives in one file, `src/content.ts`, so future updates never touch the
 - The employer line ("at Shopify") is a single optional value, easy to change or remove.
 
 ### About room
-- Short bio: backend-leaning engineer working on high-traffic product APIs, with full-stack and Android experience. Final wording is Majuth's.
+- Short bio: current role and team at Shopify, based in Toronto, interested in the wider tech industry.
 - New framed diploma on the wall: Toronto Metropolitan University, Computer Science (Honours), 2018 to 2023, Dean's List, 3.7 GPA.
-- Course Union Year Rep: 30+ events for 1,000+ students.
 - Paper → resume, laptop → LinkedIn, bookshelf → GitHub.
 
 ### Experience road, newest to oldest

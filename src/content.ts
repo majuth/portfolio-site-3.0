@@ -20,13 +20,12 @@ export const LINKS = {
 };
 
 export const ABOUT = {
-  bio: 'I work on high-traffic product APIs: making slow queries fast, and moving data without downtime. Before that I built full-stack web apps and Android features.',
+  bio: "I'm a Software Engineer at Shopify, based in Toronto. I'm part of the Products Platform team, where I help product data load quickly and reliably for millions of merchants. I'm always interested in learning more about the many different areas of the tech industry!",
   education: {
     school: 'Toronto Metropolitan University',
     degree: 'Computer Science (Honours)',
     years: '2018 to 2023',
     honours: "Dean's List, 3.7 GPA",
-    extra: 'Course Union Year Rep: organized 30+ events for 1,000+ students',
   },
 };
 

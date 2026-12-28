@@ -27,7 +27,7 @@ export function shots(portrait: boolean): Shot[] {
       ? { from: [0, 3.6, 31], to: [0, 6.4, 0], fov: 50, moon: [0, 13] }
       : { from: [0, 3.2, 29], to: [0, 5.7, 0], fov: 42, moon: [0, 12] },
     portrait
-      ? { from: [ROOM.x + 0.4, 5.6, ROOM.z + 27.5], to: [ROOM.x + 0.1, 2.5, ROOM.z], fov: 34, moon: [-20, 70] }
+      ? { from: [ROOM.x + 0.4, 5.6, ROOM.z + 27.5], to: [ROOM.x + 0.1, 3.3, ROOM.z], fov: 34, moon: [-20, 70] }
       : { from: [ROOM.x - 2.6, 4.7, ROOM.z + 17], to: [ROOM.x - 2.1, 2.15, ROOM.z], fov: 36, moon: [-20, 70] },
   ];
   ROLES.forEach((role, i) => {
