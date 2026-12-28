@@ -81,7 +81,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    list = shots(portrait, width < 600 && height < 740);
+    list = shots(portrait, width < 600 ? T.MathUtils.clamp((880 - height) / 160, 0, 1) : 0);
     framed = portrait ? FRAMED.portrait : FRAMED.landscape;
     blocks.setPortrait(portrait);
     renderer.shadowMap.needsUpdate = true;

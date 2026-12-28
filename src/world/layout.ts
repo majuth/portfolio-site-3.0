@@ -21,8 +21,8 @@ export interface Shot {
   moon: [number, number];
 }
 
-/** Camera framing for every stop, in scroll order. `short` is a small phone, with less room between heading and card. */
-export function shots(portrait: boolean, short: boolean): Shot[] {
+/** Camera framing for every stop, in scroll order. `short` goes from 0 on tall phones to 1 on small ones, which have less room between heading and card. */
+export function shots(portrait: boolean, short: number): Shot[] {
   const list: Shot[] = [
     portrait
       ? { from: [0, 3.6, 31], to: [0, 6.4, 0], fov: 50, moon: [0, 13] }
@@ -42,7 +42,7 @@ export function shots(portrait: boolean, short: boolean): Shot[] {
   });
   // Projects: close on the monitor and the blocks in front of it. The camera stays put for every project.
   const desk: Shot = portrait
-    ? { from: [0, short ? 5.2 : 4.6, DESK.z + (short ? 22.5 : 18)], to: [0, short ? 0.2 : 0.7, DESK.z], fov: 38, moon: [14, 34] }
+    ? { from: [0, 4.6 + short * 0.6, DESK.z + 18 + short * 4.5], to: [0, 0.7 - short * 0.5, DESK.z], fov: 38, moon: [14, 34] }
     : { from: [-1.4, 4, DESK.z + 12.6], to: [-2.1, 2, DESK.z], fov: 40, moon: [22, 22] };
   list.push(...PROJECTS.map(() => desk));
   // Skills: the block platform beside the desk
