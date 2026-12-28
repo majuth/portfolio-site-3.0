@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ABOUT, EARLIER_WORK, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP, usedIn } from './content';
-import type { Project, Selection } from './content';
+import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP, usedIn } from './content';
+import type { Selection } from './content';
 import { measureHolds, stopAt } from './scroll';
 import type { Hold } from './scroll';
 import type { Stage } from './world/stage';
 
+const groupOf = (skill: string) => SKILL_GROUPS.find((g) => g.skills.includes(skill))?.name;
 const external = { target: '_blank', rel: 'noreferrer' };
 
 export default function App() {
@@ -13,7 +14,8 @@ export default function App() {
   const stage = useRef<Stage | null>(null);
   const [active, setActive] = useState(0);
   const [has3d, setHas3d] = useState<boolean | null>(null);
-  const [selection, setSelection] = useState<Selection>({ kind: 'project', id: 'contextualizer' });
+  const [selection, setSelection] = useState<Selection>({ project: PROJECTS[0].id, group: SKILL_GROUPS[0].name, skill: null });
+  const pick = (change: Partial<Selection>) => setSelection((now) => ({ ...now, ...change }));
 
   useEffect(() => {
     let holds: Hold[] = [];
@@ -33,7 +35,12 @@ export default function App() {
     // Loaded separately so the text never waits for the 3D code.
     import('./world/stage')
       .then(({ createStage }) => createStage(canvas.current!, fade.current!, {
-        onSelect: setSelection,
+        onProject: (project) => pick({ project }),
+        onSkill: (skill) => {
+          // From the desk, a block leads on to the skills stop.
+          setSelection((now) => ({ ...now, skill, group: SKILL_GROUPS.find((g) => g.name === now.group && g.skills.includes(skill))?.name ?? groupOf(skill) ?? now.group }));
+          document.getElementById('skills')!.scrollIntoView();
+        },
         onOpen: (url) => window.open(url, '_blank', 'noopener'),
         onLost: () => setHas3d(false),
       }))
@@ -71,11 +78,11 @@ export default function App() {
         <Title />
         <About />
         {ROLES.map((role, i) => <RoleSection key={role.id} index={i} />)}
-        <Projects selection={selection} onSelect={setSelection} has3d={!!has3d} />
-        <Skills selection={selection} onSelect={setSelection} />
+        <Projects current={selection.project} onPick={(project) => pick({ project })} />
+        <Skills selection={selection} onPick={pick} />
         <Contact />
       </main>
-      {has3d && <SceneLabels active={active} selection={selection} onSelect={setSelection} />}
+      {has3d && <SceneLabels active={active} />}
     </div>
   );
 }
@@ -174,79 +181,73 @@ function RoleSection({ index }: { index: number }) {
   );
 }
 
-interface Selectable { selection: Selection; onSelect: (s: Selection) => void }
-
-function Projects({ selection, onSelect, has3d }: Selectable & { has3d: boolean }) {
+function Projects({ current, onPick }: { current: string; onPick: (id: string) => void }) {
+  const at = PROJECTS.findIndex((p) => p.id === current);
+  const step = (by: number) => onPick(PROJECTS[(at + by + PROJECTS.length) % PROJECTS.length].id);
   return (
     <section id="projects" data-stop={STOP.projects} className="projects">
       <div className="pin">
         <div className="copy">
-          <h2>Projects & skills</h2>
-          <p>{has3d ? <>Pick something on the desk, or a skill block<span className="wide"> to see where I used it</span>.</> : 'A few things I have built.'}</p>
+          <h2>Projects</h2>
+          <p className="only-3d">Pick a poster to put it on the screen.</p>
         </div>
         <div className="panel">
-          <div className="tabs">
-            {PROJECTS.map((p) => (
-              <button key={p.id} aria-pressed={selection.kind === 'project' && selection.id === p.id} onClick={() => onSelect({ kind: 'project', id: p.id })}>{p.name}</button>
-            ))}
+          {/* All cards are on the page; with 3D on, only the picked one shows. */}
+          {PROJECTS.map((p) => (
+            <article key={p.id} className={p.id === current ? 'card project on' : 'card project'}>
+              <h3>{p.name}</h3>
+              <p>{p.description}</p>
+              <ul className="tags built-with">{p.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+              <a className="more" href={p.url} {...external}>{p.linkText}<span className="sr">: {p.name}</span></a>
+            </article>
+          ))}
+          <div className="pager only-3d">
+            <button aria-label="Previous project" onClick={() => step(-1)}><Arrow /></button>
+            <span aria-live="polite"><span className="sr">{PROJECTS[at].name}, </span>{at + 1} of {PROJECTS.length}</span>
+            <button aria-label="Next project" onClick={() => step(1)}><Arrow flip /></button>
           </div>
-          <div aria-live="polite">
-            {selection.kind === 'project'
-              ? <ProjectCard project={PROJECTS.find((p) => p.id === selection.id)!} />
-              : <SkillCard skill={selection.id} />}
-          </div>
-          <p className="earlier">Earlier work: {EARLIER_WORK.map((w, i) => <span key={w.name}>{i > 0 && ', '}<a href={w.url} {...external}>{w.name}</a></span>)}</p>
         </div>
       </div>
     </section>
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
-  return (
-    <article className="card">
-      <h3>{project.name}</h3>
-      <p>{project.description}</p>
-      <ul className="tags built-with">{project.skills.map((s) => <li key={s}>{s}</li>)}</ul>
-      <a className="more" href={project.url} {...external}>{project.linkText}<span className="sr">: {project.name}</span></a>
-    </article>
-  );
-}
+const Arrow = ({ flip }: { flip?: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+    <path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
-function SkillCard({ skill }: { skill: string }) {
-  const places = usedIn(skill);
+function Skills({ selection, onPick }: { selection: Selection; onPick: (change: Partial<Selection>) => void }) {
+  const { group, skill } = selection;
+  const places = skill ? usedIn(skill) : [];
   return (
-    <article className="card">
-      <h3>{skill}</h3>
-      {places.length
-        ? <><p>Where I used it:</p><ul className="tags">{places.map((p) => <li key={p}>{p}</li>)}</ul></>
-        : <p>Part of my toolkit.</p>}
-    </article>
-  );
-}
-
-function Skills({ selection, onSelect }: Selectable) {
-  const chosen = selection.kind === 'skill' ? selection.id : null;
-  return (
-    <section id="skills" data-stop={STOP.projects} className="skills">
-      <div className="sheet">
-        <h2>All skills</h2>
-        <dl>
-          {SKILL_GROUPS.map((g) => (
+    <section id="skills" data-stop={STOP.skills} className="skills">
+      <div className="pin">
+        <div className="copy">
+          <h2>Skills</h2>
+          <p className="only-3d">Tap a block to see where I used it.</p>
+        </div>
+        <div className="panel only-3d">
+          <div className="card" aria-live="polite">
+            <h3>{skill ?? group}</h3>
+            {!skill ? <p>{SKILL_GROUPS.find((g) => g.name === group)!.skills.length} skills. Pick one to learn more.</p>
+              : places.length ? <><p>Where I used it:</p><ul className="tags">{places.map((p) => <li key={p}>{p}</li>)}</ul></>
+              : <p>Part of my toolkit.</p>}
+          </div>
+          <div className="groups" role="group" aria-label="Skill groups">
+            {SKILL_GROUPS.map((g) => <button key={g.name} aria-pressed={g.name === group} onClick={() => onPick({ group: g.name, skill: null })}>{g.name}</button>)}
+          </div>
+        </div>
+        {/* The full list: the page itself without 3D, and a keyboard route to the blocks with it. */}
+        <dl className="all-skills">
+          {SKILL_GROUPS.slice(1).map((g) => (
             <div key={g.name}>
               <dt>{g.name}</dt>
-              <dd>{g.skills.map((s) => {
-                const places = usedIn(s);
-                return places.length
-                  ? <button key={s} aria-pressed={chosen === s} onClick={() => onSelect({ kind: 'skill', id: s })}>{s}</button>
-                  : <span key={s}>{s}</span>;
-              })}</dd>
+              <dd>{g.skills.map((s) => <button key={s} onFocus={() => onPick({ group: g.name, skill: s })} onClick={() => onPick({ group: g.name, skill: s })}>{s}<span className="sr">{usedIn(s).length ? `, used in ${usedIn(s).join(', ')}` : ''}</span></button>)}</dd>
             </div>
           ))}
         </dl>
-        <p className="used" aria-live="polite">
-          {chosen && usedIn(chosen).length ? <><strong>{chosen}</strong> used in: {usedIn(chosen).join(', ')}</> : 'Pick a highlighted skill to see where I used it.'}
-        </p>
       </div>
     </section>
   );
@@ -273,18 +274,13 @@ function Contact() {
 }
 
 /** Tags that float over objects in the scene. The stage moves them each frame. */
-function SceneLabels({ active, selection, onSelect }: Selectable & { active: number }) {
-  const off = (stop: number) => (active === stop ? undefined : -1);
+function SceneLabels({ active }: { active: number }) {
+  const tabIndex = active === STOP.about ? undefined : -1;
   return (
     <div className="labels">
-      <a data-anchor="resume" tabIndex={off(STOP.about)} href={LINKS.resume} {...external}>Resume</a>
-      <a data-anchor="linkedin" tabIndex={off(STOP.about)} href={LINKS.linkedin} {...external}>LinkedIn</a>
-      <a data-anchor="github" tabIndex={off(STOP.about)} href={LINKS.github} {...external}>GitHub</a>
-      {PROJECTS.map((p) => (
-        <button key={p.id} data-anchor={p.id} tabIndex={off(STOP.projects)} aria-pressed={selection.kind === 'project' && selection.id === p.id} onClick={() => onSelect({ kind: 'project', id: p.id })}>
-          {p.id === 'contextualizer' ? 'AI Contextualizer' : p.name}
-        </button>
-      ))}
+      <a data-anchor="resume" tabIndex={tabIndex} href={LINKS.resume} {...external}>Resume</a>
+      <a data-anchor="linkedin" tabIndex={tabIndex} href={LINKS.linkedin} {...external}>LinkedIn</a>
+      <a data-anchor="github" tabIndex={tabIndex} href={LINKS.github} {...external}>GitHub</a>
     </div>
   );
 }

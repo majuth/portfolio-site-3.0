@@ -138,61 +138,86 @@ export const ROLES: Role[] = [
 ];
 
 export interface Project {
-  id: 'contextualizer' | 'basketball' | 'slackbot';
+  id: string;
   name: string;
-  /** The desk object that opens it. */
-  object: string;
   description: string;
   skills: string[];
   url: string;
   linkText: string;
+  /** Poster colour. */
+  color: string;
+  /** Screenshot in public/images/projects. Without one, a simple screen is drawn. */
+  image?: string;
+  /** Desk object that also opens this project. */
+  object?: 'basketball' | 'phone';
 }
 
+/**
+ * To add a project, add an entry here. It gets a poster on the wall, a turn on
+ * the monitor, and its skills get blocks. The wall resizes the posters to fit.
+ */
 export const PROJECTS: Project[] = [
   {
     id: 'contextualizer',
     name: 'AI Article Contextualizer',
-    object: 'Monitor',
     description: 'Ask questions about an article and get answers grounded in its text. A RAG app built on OpenAI embeddings and FAISS vector search.',
     skills: ['Python', 'LangChain', 'OpenAI API', 'FAISS', 'Streamlit'],
     url: 'https://github.com/majuth/ai-article',
     linkText: 'View the code',
+    color: '#4a4fb5',
   },
   {
     id: 'basketball',
     name: 'Basketball Stats',
-    object: 'Basketball',
     description: 'A mobile-friendly Angular site with current NBA stats for all 450+ players and 30 teams.',
     skills: ['Angular', 'REST', 'Bootstrap', 'HTML', 'CSS', 'JavaScript'],
     url: 'https://majuth.github.io/basketball-stats-site-lite/index.html',
     linkText: 'Open the site',
+    color: '#1f6582',
+    image: 'basketball.jpg',
+    object: 'basketball',
   },
   {
     id: 'slackbot',
     name: 'Slack Bot',
-    object: 'Phone',
     description: 'A channel bot that runs commands and chats with people through a REST API integration.',
     skills: ['Python', 'Ngrok', 'REST', 'Git'],
     url: 'https://github.com/majuth/slack-demo',
     linkText: 'View the code',
+    color: '#6b2a6d',
+    object: 'phone',
+  },
+  {
+    id: 'course-selection',
+    name: 'Course Selection Site',
+    description: 'A prototype for picking university courses, created for RUHacks 2021.',
+    skills: ['React', 'JavaScript', 'CSS'],
+    url: 'https://github.com/Ctrl-Alt-Defeat-RUHacks/RUPrint',
+    linkText: 'View the code',
+    color: '#245b57',
+    image: 'course-selection.jpg',
+  },
+  {
+    id: 'calculator',
+    name: 'Android Calculator',
+    description: 'A simple calculator app for Android.',
+    skills: ['Kotlin', 'Java', 'XML'],
+    url: 'https://github.com/majuth/Calculator-App',
+    linkText: 'View the code',
+    color: '#153bb9',
+    image: 'calculator.jpg',
   },
 ];
 
-export const EARLIER_WORK = [
-  { name: 'Android calculator', url: 'https://github.com/majuth/Calculator-App' },
-  { name: 'Course selection site', url: 'https://github.com/Ctrl-Alt-Defeat-RUHacks/RUPrint' },
-];
-
+/** Each group is a set of blocks on the skills stop. The first is shown to begin with. */
 export const SKILL_GROUPS: { name: string; skills: string[] }[] = [
+  { name: 'Highlights', skills: ['Ruby', 'Rails', 'Python', 'TypeScript', 'JavaScript', 'Java', 'Kotlin', 'React', 'Angular', 'Node.js', 'MySQL', 'GraphQL', 'gRPC', 'AWS', 'Docker', 'LangChain'] },
   { name: 'Languages', skills: ['Ruby', 'Java', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS', 'Kotlin', 'C', 'C++', 'Shell', 'PowerShell'] },
   { name: 'Frameworks', skills: ['React', 'Rails', 'Angular', 'Node.js', 'Bootstrap', 'LangChain', 'Streamlit'] },
   { name: 'Data and APIs', skills: ['MySQL', 'SQL Server', 'Firebase', 'SQLite', 'FAISS', 'GraphQL', 'REST', 'gRPC', 'Protobuf', 'OpenAI API'] },
   { name: 'Tools', skills: ['Git', 'AWS', 'Claude Code', 'Docker', 'Cursor', 'Playwright', 'Figma', 'Power BI', 'Jira', 'Bitbucket'] },
   { name: 'Practices', skills: ['Distributed Systems', 'Observability', 'Background Jobs', 'Code Review', 'Agile'] },
 ];
-
-/** Blocks that always sit in front of the desk. */
-export const MAIN_BLOCKS = ['Ruby', 'Rails', 'Python', 'TypeScript', 'JavaScript', 'Java', 'Kotlin', 'React', 'Angular', 'Node.js', 'MySQL', 'GraphQL', 'gRPC', 'AWS', 'Docker', 'LangChain'];
 
 /** Where a skill was used, worked out from the roles and projects above. */
 export function usedIn(skill: string): string[] {
@@ -202,14 +227,16 @@ export function usedIn(skill: string): string[] {
 }
 
 /** Camera stops, in scroll order. */
-export const STOP = { title: 0, about: 1, firstRole: 2, projects: 2 + ROLES.length, contact: 3 + ROLES.length };
+export const STOP = { title: 0, about: 1, firstRole: 2, projects: 2 + ROLES.length, skills: 3 + ROLES.length, contact: 4 + ROLES.length };
 
 export const MENU = [
   { label: 'Home', id: 'home', stops: [STOP.title] },
   { label: 'About', id: 'about', stops: [STOP.about] },
   { label: 'Experience', id: ROLES[0].id, stops: ROLES.map((_, i) => STOP.firstRole + i) },
-  { label: 'Projects & skills', id: 'projects', stops: [STOP.projects] },
+  { label: 'Projects', id: 'projects', stops: [STOP.projects] },
+  { label: 'Skills', id: 'skills', stops: [STOP.skills] },
   { label: 'Contact', id: 'contact', stops: [STOP.contact] },
 ];
 
-export type Selection = { kind: 'project'; id: Project['id'] } | { kind: 'skill'; id: string };
+/** What is picked at the desk and among the blocks. */
+export interface Selection { project: string; group: string; skill: string | null }

@@ -1,6 +1,6 @@
 # Portfolio 3.0 build plan
 
-A scrolling 3D portfolio: Title → About room → Experience road → Projects & skills desk → Contact.
+A scrolling 3D portfolio: Title → About room → Experience road → Projects wall → Skills blocks → Contact.
 It is a static site, published to GitHub Pages with `npm run deploy`, the same way as 2.0.
 
 ![Storyboard](images/storyboard.png)
@@ -47,25 +47,23 @@ Four landmarks. Each card shows one or two results, with "More" for the rest.
 
 Shopify is the largest building and the first stop. Its first card leads with 450 → 160ms.
 
-### Projects desk
+### Projects wall
 
-| Desk object | Project | Skill blocks that lift |
-|---|---|---|
-| Monitor | AI Article Contextualizer: answers questions about articles (RAG) | Python, LangChain, OpenAI API, FAISS, Streamlit |
-| Basketball | Basketball Stats: 450+ players, 30 teams | Angular, REST, Bootstrap, HTML, CSS, JavaScript |
-| Phone, showing a chat | Slack Bot: commands and chat | Python, Ngrok, REST, Git |
+Every project is a poster on the wall behind the desk. Picking one puts it on the monitor, opens its card and brings its skill blocks to the desk.
 
-The calculator and course selection projects are not on the new resume. They become small "Earlier work" links.
+- Projects: AI Article Contextualizer, Basketball Stats, Slack Bot, Course Selection Site, Android Calculator.
+- The posters resize to fit however many projects there are. Checked with 12.
+- The basketball and the phone also open their projects.
+- Previous and next buttons step through every project.
 
-### Skills
-The resume lists more than 40 skills, too many for blocks, especially on phones.
+### Skills blocks
 
-- **Main blocks:** Ruby, Rails, Python, TypeScript, JavaScript, Java, Kotlin, React, Angular, Node.js, MySQL, GraphQL, gRPC, AWS, Docker, LangChain.
-- **Project-only blocks** (such as FAISS or Bootstrap) appear when their project is picked.
-- **Tapping a block shows where it was used**, e.g. Ruby → Shopify, Kotlin → TD. This matters because no listed project uses Ruby, Rails or gRPC.
-- **The full grouped list** sits below as normal text.
+Skills have their own stop. Buttons swap the blocks between Highlights, Languages, Frameworks, Data and APIs, Tools, and Practices.
+
+- Tapping a block shows where it was used, e.g. Ruby → Shopify, Kotlin → TD.
+- Tapping a block at the desk leads here.
+- Bigger groups get smaller blocks, so new skills fit without layout work.
 - PHP and VS Code are dropped, since they are not on the resume.
-- New icons needed include Ruby, Rails, GraphQL, gRPC, AWS, Docker, LangChain, FAISS and Streamlit.
 
 ### Contact
 A lit mailbox at the end of the road (not yet mocked up): email, LinkedIn, GitHub, resume.
@@ -82,6 +80,7 @@ src/
   world/layout.ts     where things are, and camera framing for desktop and phone
   world/scenery.ts    sky, road, lanterns, trees, mountains
   world/places.ts     room, landmarks, desk, mailbox
+  world/gallery.ts    project posters and the monitor screen
   world/blocks.ts     skill blocks
   world/stage.ts      renderer, camera movement, clicks
 public/               CNAME, resume, icons, share image
@@ -127,7 +126,7 @@ Same command as 2.0:
 | 2. World and camera | Sky, terrain, road, camera stops, menu, progress bar | You can scroll through every stop on desktop and phone |
 | 3. Title and About | Opening scene, room, diploma, links | Matches mockups 1 and 2 |
 | 4. Experience | Four landmarks, six role cards | Every role is reachable by scroll, menu and keyboard |
-| 5. Projects & skills | Desk, project cards, blocks | Projects lift their skills, blocks show where they were used |
+| 5. Projects & skills | Poster wall, project cards, blocks | Projects show their skills, blocks show where they were used |
 | 6. Contact and polish | Mailbox, transitions, share image, page details | All links work |
 | 7. Phones and speed | Quality levels, fallback, real device tests | Section 3 targets are met on a real iPhone and Android phone |
 | 8. Go live | Domain switch | majuth.com serves 3.0 over HTTPS |

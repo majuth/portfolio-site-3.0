@@ -10,6 +10,10 @@ Majuth's portfolio site, for www.majuth.com. A scrolling 3D world with normal, r
 ## Update the content
 
 Edit `src/content.ts`. All text, links, roles, projects and skills are there.
+
+- **Add a project:** add an entry to `PROJECTS`. Its poster, monitor screen and blocks are made for you. For a picture, put a screenshot in `public/images/projects/` and set `image`. Wide screenshots fill the monitor best.
+- **Add a skill:** add its name to a group in `SKILL_GROUPS`. A block without a logo shows the name.
+
 To change the resume, replace `public/Majuth_Resume.pdf`.
 
 ## Publish to GitHub Pages

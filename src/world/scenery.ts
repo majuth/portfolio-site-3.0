@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { DESK, LANDMARKS, MAILBOX, ROAD, ROOM } from './layout';
+import { BLOCKS, DESK, LANDMARKS, MAILBOX, ROAD, ROOM } from './layout';
 import { add, mat, rnd, texture, treeGeometry } from './kit';
 
 const HORIZON = '#4b3f7d';
@@ -99,7 +99,7 @@ export function buildScenery(scene: T.Scene, light: boolean) {
     const x = (rnd(i) - 0.5) * 84, z = 26 - rnd(i + 500) * 76;
     const near = (o: { x: number; z: number }, r: number) => Math.hypot(x - o.x, z - o.z) < r;
     if (Math.abs(x) < 7.4 || near(ROOM, 9) || (x < -22 && z > 8) || (z < -30 && Math.abs(x) < 11)) continue;
-    if (near(MAILBOX, 5) || (x > 4 && x < 25 && z > MAILBOX.z - 8 && z < MAILBOX.z + 16)) continue;
+    if (near(MAILBOX, 6) || near(BLOCKS, 7) || (x > 4 && z > MAILBOX.z - 10 && z < MAILBOX.z + 17)) continue;
     if (Object.values(LANDMARKS).some((l) => near(l, 3.6))) continue;
     spots.push([x, z, 0.8 + rnd(i + 900) * 1.1]);
   }

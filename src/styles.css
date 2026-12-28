@@ -23,7 +23,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
 main a, main button, main .card, main .sheet, main summary { pointer-events: auto; }
 section { position: relative; min-height: 170vh; }
 section.title { min-height: 130vh; }
-section.contact, section.skills { min-height: 100vh; min-height: 100svh; }
+section.contact { min-height: 100vh; min-height: 100svh; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
 h2 { font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
 .copy { position: absolute; left: var(--edge); top: 100px; width: min(430px, 40vw); text-shadow: 0 1px 14px #14163acc; }
@@ -93,25 +93,23 @@ details li { margin-top: 6px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .tags li { background: #e6e9f6; border-radius: 99px; padding: 4px 12px; font-size: 14px; }
 
-/* Projects */
+/* Projects and skills */
 .panel { position: absolute; left: var(--edge); bottom: 40px; width: 380px; }
-.projects .copy { top: 92px; }
-.tabs { display: none; }
 .more { display: inline-block; margin-top: 14px; font-weight: 700; color: #3a3fb0; }
-.earlier { font-size: 14px; margin-top: 12px; text-shadow: 0 1px 8px #14163a; }
-
-/* Skills */
-.skills { display: grid; align-items: center; padding: 90px var(--edge); }
-.sheet { max-width: 960px; width: 100%; margin: auto; background: #171a3df2; border-radius: 28px; padding: 38px 42px; }
-.sheet dl { margin-top: 20px; display: grid; gap: 18px; }
-.sheet dl > div { display: grid; grid-template-columns: 150px 1fr; gap: 8px 18px; align-items: baseline; }
+.app:not(.ready) .only-3d { display: none; }
+.ready .project:not(.on) { display: none; }
+.pager { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-weight: 700; text-shadow: 0 1px 8px #14163a; }
+.pager button { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--ink); }
+.pager button:hover { background: var(--amber); }
+.groups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.groups button { background: #14163ad9; border-radius: 99px; padding: 9px 16px; font-size: 16px; font-weight: 700; }
+.groups button:hover { background: #3c4180; }
+.groups button[aria-pressed='true'] { background: var(--amber); color: var(--ink); }
+.ready .all-skills { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.all-skills { display: grid; gap: 18px; margin-top: 24px; }
 dt { font-weight: 700; color: var(--amber); }
-dd { display: flex; flex-wrap: wrap; gap: 8px; }
-dd > * { border-radius: 99px; padding: 5px 14px; font-size: 16px; background: #2b2f61; }
-dd > button { box-shadow: inset 0 0 0 1.5px #8d93d8; }
-dd > button:hover { background: #3c4180; }
-dd > button[aria-pressed='true'] { background: var(--amber); color: var(--ink); box-shadow: none; }
-.used { margin-top: 22px; min-height: 1.5em; }
+dd { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+dd button { border-radius: 99px; padding: 5px 14px; font-size: 16px; background: #2b2f61; }
 
 /* Contact */
 .email { font-size: clamp(20px, 2vw, 26px); font-weight: 700; text-decoration-color: var(--amber); text-underline-offset: 6px; }
@@ -122,7 +120,7 @@ dd > button[aria-pressed='true'] { background: var(--amber); color: var(--ink); 
 /* Labels over 3D objects; page content scrolls over them. */
 .labels { position: relative; z-index: 0; }
 .labels > * { position: fixed; z-index: 2; left: 0; top: 0; visibility: hidden; background: #fff; color: var(--ink); font-weight: 700; font-size: 15px; line-height: 1.2; padding: 9px 13px; border-radius: 10px; text-decoration: none; white-space: nowrap; box-shadow: 0 6px 18px #0006; will-change: transform; }
-.labels > *:hover, .labels > [aria-pressed='true'] { background: var(--amber); }
+.labels > *:hover { background: var(--amber); }
 
 /* Without 3D: a normal page */
 .flat canvas, .flat .fade { display: none; }
@@ -132,9 +130,7 @@ dd > button[aria-pressed='true'] { background: var(--amber); color: var(--ink); 
 .flat .copy, .flat .panel, .flat .links, .flat .role .card, .flat .role h2:not(.sr) { position: static; width: auto; transform: none; max-height: none; }
 .flat .links, .flat .panel, .flat .role .card { margin-top: 24px; }
 .flat .role { padding-block: 14px; }
-.flat .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.flat .tabs button { background: #2b2f61; border-radius: 99px; padding: 8px 16px; }
-.flat .tabs [aria-pressed='true'] { background: var(--amber); color: var(--ink); }
+.flat .project { margin-top: 16px; }
 
 @media (max-width: 1100px) and (min-aspect-ratio: 9/10) { .role .card { width: 360px; } .panel { width: 330px; } }
 
@@ -149,9 +145,8 @@ dd > button[aria-pressed='true'] { background: var(--amber); color: var(--ink); 
   .progress i { flex: 1; height: 3px; border-radius: 3px; background: #ffffff55; }
   .progress .on { background: var(--amber); }
   .title .pin { padding-top: 16vh; }
-  .copy, .projects .copy { top: 84px; width: auto; right: var(--edge); }
+  .copy { top: 84px; width: auto; right: var(--edge); }
   .copy p { margin-top: 8px; font-size: 15.5px; line-height: 1.42; }
-  .wide { display: none; }
   .links { bottom: 28px; }
   .links a { padding: 11px 18px; }
   .ready .about .links { display: flex; }
@@ -165,17 +160,17 @@ dd > button[aria-pressed='true'] { background: var(--amber); color: var(--ink); 
   .panel { left: 14px; right: 14px; bottom: 16px; width: auto; max-width: 560px; margin: auto; }
   .panel .card { padding: 16px 18px; }
   .ready .built-with { display: none; } /* the lifted blocks show these */
-  .earlier { margin-top: 8px; font-size: 13px; text-align: center; }
-  .skills { padding: 100px 14px 60px; }
-  .sheet { padding: 26px 20px; }
-  .sheet dl > div { grid-template-columns: 1fr; }
+  .projects .copy .only-3d { display: none; }
+  .pager { justify-content: center; margin-top: 10px; }
+  .groups { justify-content: center; gap: 6px; margin-top: 10px; }
+  .groups button { font-size: 14px; padding: 9px 13px; }
   .contact .pin { justify-content: flex-start; padding-top: 92px; gap: 20px; }
   .labels > * { font-size: 13px; padding: 8px 10px; }
 }
 /* Short landscape phones */
 @media (max-height: 520px) and (min-aspect-ratio: 9/10) {
-  h2 { font-size: 28px; } .copy, .projects .copy, .role h2 { top: 56px; } body { font-size: 15px; }
-  .role .card { max-height: calc(100svh - 70px); transform: translateY(-46%); padding: 14px 18px; } .panel { bottom: 10px; } .panel .card { padding: 12px 16px; } .projects .copy p, .earlier { display: none; } .hint { bottom: 12px; }
+  h2 { font-size: 28px; } .copy, .role h2 { top: 56px; } body { font-size: 15px; }
+  .role .card { max-height: calc(100svh - 70px); transform: translateY(-46%); padding: 14px 18px; } .panel { bottom: 10px; } .panel .card { padding: 12px 16px; } .copy .only-3d { display: none; } .groups button { font-size: 12px; padding: 5px 9px; } .groups, .pager { margin-top: 6px; } .pager button { width: 36px; height: 36px; } .hint { bottom: 12px; }
   .copy { width: 36vw; } .copy p { font-size: 14px; margin-top: 8px; } .panel { width: 270px; } .ready .built-with { display: none; } .card h3 { font-size: 20px; } .labels > * { font-size: 12px; padding: 5px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

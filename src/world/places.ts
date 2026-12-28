@@ -1,7 +1,7 @@
 import * as T from 'three';
-import { ABOUT, PERSON, STOP } from '../content';
-import type { LandmarkId } from '../content';
-import { DESK, LANDMARKS, MAILBOX, ROOM } from './layout';
+import { ABOUT, PERSON, PROJECTS, STOP } from '../content';
+import type { LandmarkId, Project } from '../content';
+import { BLOCKS, DESK, LANDMARKS, MAILBOX, ROOM } from './layout';
 import { add, bake, ball, box, cyl, FONT, hitBox, loadImage, mat, picture, rnd, texture } from './kit';
 import type { Anchors } from './kit';
 
@@ -190,7 +190,7 @@ export async function buildLandmarks(): Promise<T.Group> {
   return all;
 }
 
-export function buildDesk(): Place {
+export function buildDesk(): Place & { screen: T.MeshBasicMaterial } {
   const g = new T.Group();
   box(g, 8.4, 0.25, 3.9, '#b9825a');
   for (const x of [-3.8, 3.8]) for (const z of [-1.6, 1.6]) box(g, 0.2, 2.5, 0.2, '#2a3550', x, -1.35, z);
@@ -199,30 +199,8 @@ export function buildDesk(): Place {
   box(g, 4.3, 2.6, 0.16, '#0b0f1a', 0, 2.05, -0.9, 0.1);
   cyl(g, 0.13, 0.16, 0.9, '#6a7690', 0, 0.5, -1);
   cyl(g, 0.7, 0.75, 0.07, '#6a7690', 0, 0.17, -0.95);
-  picture(g, 4.08, 2.38, texture(1280, 746, (c) => {
-    const pill = (x: number, y: number, w: number, h: number, color: string) => { c.fillStyle = color; c.beginPath(); c.roundRect(x, y, w, h, Math.min(18, h / 2)); c.fill(); };
-    c.fillStyle = '#f4f5fb';
-    c.fillRect(0, 0, 1280, 746);
-    c.fillStyle = '#1a1f3d';
-    c.fillRect(0, 0, 1280, 92);
-    c.fillStyle = '#fff';
-    c.font = `700 40px ${FONT}`;
-    c.fillText('AI Article Contextualizer', 40, 60);
-    pill(40, 130, 560, 576, '#ffffff');
-    pill(80, 170, 380, 26, '#1a1f3d');
-    for (let i = 0; i < 12; i++) pill(80, 226 + i * 37, 480 - ((i * 71) % 150), 16, i > 3 && i < 7 ? '#ffc46b' : '#d3d7e8');
-    pill(740, 140, 500, 92, '#4a4fb5');
-    c.fillStyle = '#fff';
-    c.font = `500 30px ${FONT}`;
-    c.fillText('What is the main argument?', 772, 196);
-    pill(640, 262, 540, 250, '#ffffff');
-    for (let i = 0; i < 4; i++) pill(676, 300 + i * 38, [460, 420, 440, 250][i], 16, '#b9bfd8');
-    pill(676, 456, 190, 34, '#ffc46b');
-    pill(640, 634, 600, 72, '#ffffff');
-    c.fillStyle = '#7a80a0';
-    c.font = `500 27px ${FONT}`;
-    c.fillText('Ask about this article', 676, 680);
-  }), 0, 2.05, -0.81);
+  const screen = new T.MeshBasicMaterial({ toneMapped: false });
+  add(g, new T.PlaneGeometry(4.08, 2.38), screen, 0, 2.05, -0.81).castShadow = false;
 
   // Keyboard and mouse
   box(g, 2.3, 0.1, 0.8, '#e8ecf5', -0.1, 0.2, 0.85);
@@ -284,16 +262,34 @@ export function buildDesk(): Place {
   const outer = new T.Group();
   outer.add(g, base);
 
-  const at = (x: number, y: number, z: number) => ({ stop: STOP.projects, at: new T.Vector3(DESK.x + x * 0.8, 1.58 + y * 0.8, DESK.z + z * 0.8) });
+  const open = (object: Project['object']) => `project:${PROJECTS.find((p) => p.object === object)?.id ?? ''}`;
   return {
     group: outer,
+    screen,
     hits: [
-      hitBox(g, 'project:contextualizer', 4.3, 2.7, 0.5, 0, 2.05, -0.9),
-      hitBox(g, 'project:basketball', 1.2, 1.2, 1.2, -2.85, 0.65, 0.75),
-      hitBox(g, 'project:slackbot', 1, 1.7, 0.7, 2.7, 0.9, 0.75),
+      hitBox(g, open('basketball'), 1.2, 1.2, 1.2, -2.85, 0.65, 0.75),
+      hitBox(g, open('phone'), 1, 1.7, 0.7, 2.7, 0.9, 0.75),
     ],
-    anchors: { contextualizer: at(0, 3.5, -0.8), basketball: at(-2.85, 1.35, 0.75), slackbot: at(2.7, 1.85, 0.75) },
+    anchors: {},
   };
+}
+
+/** The platform the skill blocks stand on. */
+export function buildBlockStand(): T.Group {
+  const g = new T.Group();
+  cyl(g, 5.2, 5.6, 0.3, '#3a4380', 0, -0.05, 0, 10);
+  cyl(g, 4.1, 4.1, 0.08, '#a8744f', 0, 0.13, 0.3, 56);
+  plant(g, -3.3, 0.17, -1.1, 0.95);
+  // Lamp post
+  cyl(g, 0.28, 0.34, 0.1, '#2b2f55', 3.5, 0.2, -1.3);
+  cyl(g, 0.05, 0.06, 3.6, '#2b2f55', 3.5, 1.95, -1.3, 10);
+  ball(g, 0.34, mat('#ffe2a0', { emissive: '#ffc46b', emissiveIntensity: 1.6 }), 3.5, 3.9, -1.3).castShadow = false;
+  bake(g);
+  g.position.set(BLOCKS.x, -0.6, BLOCKS.z);
+  const glow = new T.PointLight('#ffc070', 22, 14);
+  glow.position.set(2.6, 4.2, 2.2);
+  g.add(glow);
+  return g;
 }
 
 export function buildMailbox(): Place {

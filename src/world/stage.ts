@@ -3,8 +3,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { LINKS, STOP } from '../content';
 import type { Selection } from '../content';
 import { buildBlocks } from './blocks';
+import { buildGallery } from './gallery';
 import { buildScenery } from './scenery';
-import { buildDesk, buildLandmarks, buildMailbox, buildRoom } from './places';
+import { buildBlockStand, buildDesk, buildLandmarks, buildMailbox, buildRoom } from './places';
 import { DESK, shots } from './layout';
 import type { Shot } from './layout';
 import type { Anchors } from './kit';
@@ -15,7 +16,7 @@ export interface Stage {
   select(selection: Selection): void;
   dispose(): void;
 }
-interface Handlers { onSelect(s: Selection): void; onOpen(url: string): void; onLost(): void }
+interface Handlers { onProject(id: string): void; onSkill(id: string): void; onOpen(url: string): void; onLost(): void }
 
 /** Aspect ratios the shots were framed for. */
 const FRAMED = { portrait: 0.474, landscape: 1.526 };
@@ -39,11 +40,11 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
   env.dispose();
 
   const sun = new T.DirectionalLight('#ffd9b0', 2.6);
-  sun.target.position.set(-9, 0, -11);
+  sun.target.position.set(0, 0, -11);
   sun.position.copy(sun.target.position).add(new T.Vector3(-24, 48, 30));
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(phone ? 2048 : 4096);
-  Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 130 });
+  Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 46, bottom: -46, near: 1, far: 140 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
@@ -61,11 +62,12 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
   const { moon, sky } = buildScenery(scene, phone);
   const [room, landmarks] = await Promise.all([buildRoom(), buildLandmarks()]);
   const desk = buildDesk(), mailbox = buildMailbox(), blocks = buildBlocks();
+  const gallery = await buildGallery(desk.screen);
   // Hidden behind the title so the opening view stays uncluttered.
-  const beyondTitle = [landmarks, desk.group, blocks.group, mailbox.group];
+  const beyondTitle = [landmarks, desk.group, gallery.group, buildBlockStand(), blocks.group, mailbox.group];
   scene.add(room.group, ...beyondTitle);
-  const anchors: Anchors = { ...room.anchors, ...desk.anchors };
-  const clickable = [...room.hits, ...desk.hits, ...mailbox.hits, blocks.group];
+  const anchors: Anchors = room.anchors;
+  const clickable = [...room.hits, ...desk.hits, ...mailbox.hits, gallery.group, blocks.group];
 
   let list: Shot[] = [], framed = FRAMED.landscape, width = 1, height = 1;
   let position = 0, goal = 0, jump = 0; // jump: 0 none, >0 fading out, <0 fading in
@@ -164,7 +166,8 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       if (!blocksMoving) renderer.shadowMap.needsUpdate = true;
       busy = true;
     }
-    if (blocks.engage(Math.abs(position - STOP.projects) < 0.5)) blocksMoving = busy = true;
+    const mode = Math.abs(position - STOP.projects) < 0.5 ? 'desk' : Math.abs(position - STOP.skills) <= 0.5 ? 'skills' : 'rest';
+    if (blocks.setMode(mode)) blocksMoving = busy = true;
     placeCamera();
     placeLabels();
     renderer.render(scene, camera);
@@ -185,8 +188,8 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       const action = hit.object.userData.action as string | undefined;
       if (shown || !action) continue;
       const stop = Math.round(position);
-      const allowed = action.startsWith('open:') ? (action === 'open:email' ? STOP.contact : STOP.about) : STOP.projects;
-      if (stop === allowed) return action;
+      const allowed = action === 'open:email' ? [STOP.contact] : action.startsWith('open:') ? [STOP.about] : action.startsWith('skill:') ? [STOP.projects, STOP.skills] : [STOP.projects];
+      if (allowed.includes(stop)) return action;
     }
     return null;
   }
@@ -197,7 +200,8 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     if (kind === 'open') {
       if (id === 'email') location.href = LINKS.email;
       else on.onOpen(LINKS[id as 'resume' | 'linkedin' | 'github']);
-    } else if (kind) on.onSelect({ kind, id } as Selection);
+    } else if (kind === 'project' && id) on.onProject(id);
+    else if (kind === 'skill') on.onSkill(id);
   }
   function move(e: PointerEvent) {
     if (e.pointerType !== 'mouse') return;
@@ -225,7 +229,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       wake();
     },
     jumpTo(next) { position = goal = next; jump = 0; wake(); },
-    select(selection) { blocks.select(selection); blocksMoving = true; wake(); },
+    select(selection) { gallery.show(selection.project); blocks.select(selection); blocksMoving = true; wake(); },
     dispose() {
       cancelAnimationFrame(frame);
       frame = -1;

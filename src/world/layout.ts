@@ -4,7 +4,10 @@ import type { LandmarkId } from '../content';
 /** Where things are. The road runs along -z, from the title to the desk. */
 export const ROOM = { x: -34, z: 10 };
 export const DESK = { x: 0, z: -43 };
-export const MAILBOX = { x: 19, z: -40 };
+/** Where posters go: above the monitor, on the wall behind the desk. */
+export const WALL = { width: 8, top: 7.55, z: DESK.z - 1.75, posters: { x: 3.45, bottom: 4.7, top: 7.3 } };
+export const BLOCKS = { x: 19, z: -40 };
+export const MAILBOX = { x: 38, z: -38 };
 export const LANDMARKS: Record<LandmarkId, { x: number; z: number; scale: number }> = {
   shopify: { x: 5.8, z: 0, scale: 1.3 },
   td: { x: -5.2, z: -8, scale: 1.05 },
@@ -39,11 +42,16 @@ export function shots(portrait: boolean): Shot[] {
       ? { from: [x * 0.3 + side, 5.2, z + 19 * near], to: [x * 0.8, -0.9 * scale, z], fov: 40, moon: [14, 34] }
       : { from: [side, 3.4 * near, z + 11 * near], to: [x * 0.42 + side * 0.6, 1.6 * scale, z], fov: 44, moon: [x > 0 ? -7 : 24, 21] });
   });
+  // Projects: the desk with the gallery wall above it
   list.push(portrait
-    ? { from: [0, 6.6, DESK.z + 22], to: [0, 0.9, DESK.z], fov: 38, moon: [-40, 60] }
-    : { from: [-1.2, 5.6, DESK.z + 15], to: [-2.5, 2.3, DESK.z], fov: 39, moon: [-60, 60] });
+    ? { from: [0, 6.6, DESK.z + 22], to: [0, 2.2, DESK.z], fov: 38, moon: [-40, 60] }
+    : { from: [-1.4, 5.8, DESK.z + 15.5], to: [-2.3, 2.95, DESK.z], fov: 40, moon: [-60, 60] });
+  // Skills: the block platform beside the desk
   list.push(portrait
-    ? { from: [MAILBOX.x - 0.4, 3.4, MAILBOX.z + 13], to: [MAILBOX.x, 2.6, MAILBOX.z], fov: 42, moon: [34, 15] }
-    : { from: [MAILBOX.x - 4, 3, MAILBOX.z + 10], to: [MAILBOX.x - 2.4, 2.3, MAILBOX.z], fov: 42, moon: [22, 21] });
+    ? { from: [BLOCKS.x, 3.4, BLOCKS.z + 15], to: [BLOCKS.x, 1.9, BLOCKS.z], fov: 42, moon: [36, 24] }
+    : { from: [BLOCKS.x - 1.6, 3.4, BLOCKS.z + 12.5], to: [BLOCKS.x - 2.3, 1.95, BLOCKS.z], fov: 40, moon: [10, 21] });
+  list.push(portrait
+    ? { from: [MAILBOX.x - 0.4, 3.4, MAILBOX.z + 13], to: [MAILBOX.x, 2.6, MAILBOX.z], fov: 42, moon: [58, 15] }
+    : { from: [MAILBOX.x - 4, 3, MAILBOX.z + 10], to: [MAILBOX.x - 2.4, 2.3, MAILBOX.z], fov: 42, moon: [44, 21] });
   return list;
 }
