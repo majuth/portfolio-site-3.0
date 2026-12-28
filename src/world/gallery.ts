@@ -123,15 +123,102 @@ async function screenFor(project: Project): Promise<Draw> {
   });
 }
 
-const pill = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) => {
+const pill = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string, radius = 18) => {
   c.fillStyle = color;
   c.beginPath();
-  c.roundRect(x, y, w, h, Math.min(18, h / 2));
+  c.roundRect(x, y, w, h, Math.min(radius, h / 2));
   c.fill();
+};
+
+const write = (c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, weight = 700, align: CanvasTextAlign = 'left') => {
+  c.fillStyle = color;
+  c.font = `${weight} ${size}px ${FONT}`;
+  c.textAlign = align;
+  c.fillText(text, x, y);
 };
 
 /** Illustrations for projects that have no screenshot. */
 const DRAWN: Record<string, Draw> = {
+  basketball(c) {
+    c.fillStyle = '#17333f';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#0f242d';
+    c.fillRect(0, 0, W, 92);
+    write(c, 'Basketball Stats', 40, 60, 40, '#fff');
+    pill(c, 800, 22, 440, 50, '#28505f');
+    write(c, 'Search players', 830, 57, 28, '#b9d3dc', 500);
+    // Player
+    pill(c, 40, 124, 400, 460, '#28505f');
+    c.save();
+    c.beginPath();
+    c.roundRect(40, 124, 400, 460, 18);
+    c.clip();
+    c.fillStyle = '#ffc46b';
+    c.beginPath();
+    c.ellipse(240, 610, 170, 180, 0, 0, 7);
+    c.fill();
+    c.fillStyle = '#a86a48';
+    c.fillRect(205, 370, 70, 90);
+    c.beginPath();
+    c.arc(240, 310, 88, 0, 7);
+    c.fill();
+    c.fillStyle = '#2b1d1a';
+    c.beginPath();
+    c.arc(240, 296, 92, Math.PI, 0);
+    c.fill();
+    write(c, '23', 240, 560, 84, '#4a2f7a', 700, 'center');
+    c.restore();
+    // Averages
+    [['PPG', '25.5'], ['RPG', '7.96'], ['BPG', '0.5']].forEach(([label, value], i) => {
+      const x = 472 + i * 260;
+      pill(c, x, 124, 248, 160, '#28505f');
+      write(c, value, x + 124, 212, 72, '#ffc46b', 700, 'center');
+      write(c, label, x + 124, 258, 32, '#fff', 500, 'center');
+    });
+    // Points by game
+    pill(c, 472, 308, 768, 276, '#28505f');
+    [0.55, 0.8, 0.45, 0.7, 1, 0.62, 0.86, 0.5, 0.74, 0.92].forEach((v, i) => pill(c, 508 + i * 71, 560 - v * 220, 50, v * 220, v === 1 ? '#ffc46b' : '#5fb4cc'));
+    for (let i = 0; i < 2; i++) pill(c, 40, 612 + i * 62, 1200, 48, '#214553');
+  },
+  'course-selection'(c) {
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#eef1f8';
+    c.fillRect(0, 0, W, 92);
+    write(c, 'RU', 40, 63, 48, '#1b4fa0');
+    write(c, 'PRINT', 106, 63, 48, '#c79a00');
+    ['Home', 'Courses', 'Help'].forEach((t, i) => write(c, t, 860 + i * 140, 60, 32, i ? '#6b728c' : '#1a1f3d', 500));
+    const terms: [string, string[]][] = [
+      ['Year 1 Sem 1', ['CPS 109', 'CPS 213', 'MTH 110', 'PCS 110']],
+      ['Year 1 Sem 2', ['CPS 209', 'CPS 310', 'CPS 412', 'MTH 207']],
+      ['Year 2 Sem 1', ['CMN 300', 'CPS 305', 'CPS 393', 'MTH 108']],
+    ];
+    terms.forEach(([term, courses], x) => {
+      const left = 40 + x * 410;
+      write(c, term, left + 190, 142, 34, '#1a1f3d', 700, 'center');
+      [...courses, 'Add course +'].forEach((course, y) => {
+        const add = y === courses.length;
+        pill(c, left, 166 + y * 112, 380, 96, add ? '#dde9ff' : '#0d6efd');
+        write(c, course, left + 190, 229 + y * 112, 42, add ? '#0b57cc' : '#fff', 700, 'center');
+      });
+    });
+  },
+  calculator(c) {
+    c.fillStyle = '#f4f6fd';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#3700b3';
+    c.fillRect(0, 0, W, 76);
+    write(c, 'Calculator', 40, 52, 38, '#fff');
+    write(c, '12 × 8 + 4', W - 48, 166, 72, '#1a1f3d', 700, 'right');
+    c.fillStyle = '#b9c0d8';
+    c.fillRect(40, 200, W - 80, 4);
+    ['789÷C', '456×^', '123-(', '0.=+)'].forEach((row, y) => [...row].forEach((key, x) => {
+      const operator = x === 3 || key === '=';
+      const left = 40 + x * 243, top = 228 + y * 128;
+      pill(c, left, top, 228, 112, operator ? '#14151c' : x === 4 ? '#c3c8d6' : '#c9d8f5', 56);
+      write(c, key, left + 114, top + 76, 60, operator ? '#fff' : '#2b3a63', 700, 'center');
+    }));
+  },
   contextualizer(c) {
     c.fillStyle = '#f4f5fb';
     c.fillRect(0, 0, W, H);

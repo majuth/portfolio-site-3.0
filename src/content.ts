@@ -174,7 +174,6 @@ export const PROJECTS: Project[] = [
     url: 'https://majuth.github.io/basketball-stats-site-lite/index.html',
     linkText: 'Open the site',
     color: '#1f6582',
-    image: 'basketball.jpg',
     object: 'basketball',
   },
   {
@@ -195,7 +194,6 @@ export const PROJECTS: Project[] = [
     url: 'https://github.com/Ctrl-Alt-Defeat-RUHacks/RUPrint',
     linkText: 'View the code',
     color: '#245b57',
-    image: 'course-selection.jpg',
   },
   {
     id: 'calculator',
@@ -205,7 +203,6 @@ export const PROJECTS: Project[] = [
     url: 'https://github.com/majuth/Calculator-App',
     linkText: 'View the code',
     color: '#153bb9',
-    image: 'calculator.jpg',
   },
 ];
 
