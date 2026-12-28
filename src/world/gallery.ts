@@ -37,7 +37,6 @@ export async function buildGallery(screen: T.MeshBasicMaterial) {
     box(g, width, height, 0.1, frame, 0, 0, 0, 0.03);
     const pad = Math.min(0.09, width * 0.05);
     picture(g, width - pad * 2, height - pad * 2, poster(project, full.image as HTMLCanvasElement), 0, 0, 0.056);
-    g.traverse((o) => { o.userData.action = `project:${project.id}`; });
     group.add(g);
     return { id: project.id, g, frame, full, z: g.position.z };
   }));

@@ -1,4 +1,4 @@
-import { ROLES } from '../content';
+import { PROJECTS, ROLES, SKILL_GROUPS } from '../content';
 import type { LandmarkId } from '../content';
 
 /** Where things are. The road runs along -z, from the title to the desk. */
@@ -42,14 +42,16 @@ export function shots(portrait: boolean): Shot[] {
       ? { from: [x * 0.3 + side, 5.2, z + 19 * near], to: [x * 0.8, -0.9 * scale, z], fov: 40, moon: [14, 34] }
       : { from: [side, 3.4 * near, z + 11 * near], to: [x * 0.42 + side * 0.6, 1.6 * scale, z], fov: 44, moon: [x > 0 ? -7 : 24, 21] });
   });
-  // Projects: the desk with the gallery wall above it
-  list.push(portrait
+  // Projects: the desk with the gallery wall above it. The camera stays put for every project.
+  const desk: Shot = portrait
     ? { from: [0, 6.6, DESK.z + 22], to: [0, 2.2, DESK.z], fov: 38, moon: [-40, 60] }
-    : { from: [-1.4, 5.8, DESK.z + 15.5], to: [-2.3, 2.95, DESK.z], fov: 40, moon: [-60, 60] });
+    : { from: [-1.4, 5.8, DESK.z + 15.5], to: [-2.3, 2.95, DESK.z], fov: 40, moon: [-60, 60] };
+  list.push(...PROJECTS.map(() => desk));
   // Skills: the block platform beside the desk
-  list.push(portrait
+  const stand: Shot = portrait
     ? { from: [BLOCKS.x, 3.4, BLOCKS.z + 15], to: [BLOCKS.x, 1.9, BLOCKS.z], fov: 42, moon: [36, 24] }
-    : { from: [BLOCKS.x - 1.6, 3.4, BLOCKS.z + 12.5], to: [BLOCKS.x - 2.3, 1.95, BLOCKS.z], fov: 40, moon: [10, 21] });
+    : { from: [BLOCKS.x - 1.6, 3.4, BLOCKS.z + 12.5], to: [BLOCKS.x - 2.3, 1.95, BLOCKS.z], fov: 40, moon: [10, 21] };
+  list.push(...SKILL_GROUPS.map(() => stand));
   list.push(portrait
     ? { from: [MAILBOX.x - 0.4, 3.4, MAILBOX.z + 13], to: [MAILBOX.x, 2.6, MAILBOX.z], fov: 42, moon: [58, 15] }
     : { from: [MAILBOX.x - 4, 3, MAILBOX.z + 10], to: [MAILBOX.x - 2.4, 2.3, MAILBOX.z], fov: 42, moon: [44, 21] });

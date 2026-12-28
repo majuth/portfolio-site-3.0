@@ -49,19 +49,16 @@ Shopify is the largest building and the first stop. Its first card leads with 45
 
 ### Projects wall
 
-Every project is a poster on the wall behind the desk. Picking one puts it on the monitor, opens its card and brings its skill blocks to the desk.
+Every project is a poster on the wall behind the desk. The scene stays put while scrolling steps through the projects: each one lights up its poster, fills the monitor, shows its card and brings its skill blocks to the desk.
 
 - Projects: AI Article Contextualizer, Basketball Stats, Slack Bot, Course Selection Site, Android Calculator.
+- Nothing needs clicking except the link on each card.
 - The posters resize to fit however many projects there are. Checked with 12.
-- The basketball and the phone also open their projects.
-- Previous and next buttons step through every project.
 
 ### Skills blocks
 
-Skills have their own stop. Buttons swap the blocks between Highlights, Languages, Frameworks, Data and APIs, Tools, and Practices.
+Skills have their own stop. Scrolling swaps the blocks through Languages, Frameworks, Data and APIs, Tools, and Practices.
 
-- Tapping a block shows where it was used, e.g. Ruby → Shopify, Kotlin → TD.
-- Tapping a block at the desk leads here.
 - Bigger groups get smaller blocks, so new skills fit without layout work.
 - PHP and VS Code are dropped, since they are not on the resume.
 
@@ -126,7 +123,7 @@ Same command as 2.0:
 | 2. World and camera | Sky, terrain, road, camera stops, menu, progress bar | You can scroll through every stop on desktop and phone |
 | 3. Title and About | Opening scene, room, diploma, links | Matches mockups 1 and 2 |
 | 4. Experience | Four landmarks, six role cards | Every role is reachable by scroll, menu and keyboard |
-| 5. Projects & skills | Poster wall, project cards, blocks | Projects show their skills, blocks show where they were used |
+| 5. Projects & skills | Poster wall, project cards, blocks | Scrolling steps through every project and skill group |
 | 6. Contact and polish | Mailbox, transitions, share image, page details | All links work |
 | 7. Phones and speed | Quality levels, fallback, real device tests | Section 3 targets are met on a real iPhone and Android phone |
 | 8. Go live | Domain switch | majuth.com serves 3.0 over HTTPS |

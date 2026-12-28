@@ -1,7 +1,6 @@
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { LINKS, STOP } from '../content';
-import type { Selection } from '../content';
+import { LINKS, PROJECTS, STOP } from '../content';
 import { buildBlocks } from './blocks';
 import { buildGallery } from './gallery';
 import { buildScenery } from './scenery';
@@ -13,10 +12,9 @@ import type { Anchors } from './kit';
 export interface Stage {
   goTo(position: number): void;
   jumpTo(position: number): void;
-  select(selection: Selection): void;
   dispose(): void;
 }
-interface Handlers { onProject(id: string): void; onSkill(id: string): void; onOpen(url: string): void; onLost(): void }
+interface Handlers { onOpen(url: string): void; onLost(): void }
 
 /** Aspect ratios the shots were framed for. */
 const FRAMED = { portrait: 0.474, landscape: 1.526 };
@@ -67,11 +65,11 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
   const beyondTitle = [landmarks, desk.group, gallery.group, buildBlockStand(), blocks.group, mailbox.group];
   scene.add(room.group, ...beyondTitle);
   const anchors: Anchors = room.anchors;
-  const clickable = [...room.hits, ...desk.hits, ...mailbox.hits, gallery.group, blocks.group];
+  const clickable = [...room.hits, ...mailbox.hits];
 
   let list: Shot[] = [], framed = FRAMED.landscape, width = 1, height = 1;
   let position = 0, goal = 0, jump = 0; // jump: 0 none, >0 fading out, <0 fading in
-  let blocksMoving = true, frame = 0, last = 0;
+  let blocksMoving = true, shown = -1, frame = 0, last = 0;
   const pointer = { x: 0, y: 0, atX: 0, atY: 0 };
   const from = new T.Vector3(), to = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3();
 
@@ -97,7 +95,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     if (i === STOP.title) {
       cover = Math.max(0, 1 - Math.abs(t - 0.5) * 3.2);
       t = t < 0.5 ? 0 : 1;
-    } else if (still.matches) {
+    } else if (still.matches && list[i] !== list[i + 1]) {
       cover = Math.max(0, 1 - Math.abs(t - 0.5) * 3.2);
       t = t < 0.5 ? 0 : 1;
     }
@@ -166,12 +164,23 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       if (!blocksMoving) renderer.shadowMap.needsUpdate = true;
       busy = true;
     }
-    const mode = Math.abs(position - STOP.projects) < 0.5 ? 'desk' : Math.abs(position - STOP.skills) <= 0.5 ? 'skills' : 'rest';
-    if (blocks.setMode(mode)) blocksMoving = busy = true;
+    const stop = Math.round(position);
+    if (stop !== shown) {
+      shown = stop;
+      blocks.setStop(stop);
+      gallery.show(PROJECTS[T.MathUtils.clamp(stop - STOP.projects, 0, PROJECTS.length - 1)].id);
+      blocksMoving = busy = true;
+    }
     placeCamera();
     placeLabels();
     renderer.render(scene, camera);
     if (busy) wake();
+  }
+  /** Position counted in different views, since every project shares one. */
+  function view(at: number) {
+    let n = 0;
+    for (let i = 1; i <= Math.ceil(at); i++) if (list[i] !== list[i - 1]) n += Math.min(1, at - i + 1);
+    return n;
   }
   /** Draw another frame. Nothing runs while the page is still. */
   function wake() {
@@ -188,8 +197,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       const action = hit.object.userData.action as string | undefined;
       if (shown || !action) continue;
       const stop = Math.round(position);
-      const allowed = action === 'open:email' ? [STOP.contact] : action.startsWith('open:') ? [STOP.about] : action.startsWith('skill:') ? [STOP.projects, STOP.skills] : [STOP.projects];
-      if (allowed.includes(stop)) return action;
+      if (stop === (action === 'open:email' ? STOP.contact : STOP.about)) return action;
     }
     return null;
   }
@@ -200,8 +208,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     if (kind === 'open') {
       if (id === 'email') location.href = LINKS.email;
       else on.onOpen(LINKS[id as 'resume' | 'linkedin' | 'github']);
-    } else if (kind === 'project' && id) on.onProject(id);
-    else if (kind === 'skill') on.onSkill(id);
+    }
   }
   function move(e: PointerEvent) {
     if (e.pointerType !== 'mouse') return;
@@ -225,11 +232,10 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     goTo(next) {
       goal = next;
       // Long jumps from the menu cut through a fade instead of racing past everything.
-      if (!jump && Math.abs(goal - position) > 1.7) jump = 1;
+      if (!jump && Math.abs(view(goal) - view(position)) > 1.7) jump = 1;
       wake();
     },
     jumpTo(next) { position = goal = next; jump = 0; wake(); },
-    select(selection) { gallery.show(selection.project); blocks.select(selection); blocksMoving = true; wake(); },
     dispose() {
       cancelAnimationFrame(frame);
       frame = -1;

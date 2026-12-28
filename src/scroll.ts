@@ -1,12 +1,18 @@
 export interface Hold { stop: number; start: number; end: number }
 
-/** Each section holds the camera at its stop while it fills the screen. */
+/** Each section holds the camera at its stop while it fills the screen. Sections with data-steps share their scroll length between that many stops. */
 export function measureHolds(): Hold[] {
   const vh = window.innerHeight;
-  return [...document.querySelectorAll<HTMLElement>('[data-stop]')].map((el) => {
+  return [...document.querySelectorAll<HTMLElement>('[data-stop]')].flatMap((el) => {
     const top = el.getBoundingClientRect().top + window.scrollY;
     const half = Math.min(el.offsetHeight, vh) / 2;
-    return { stop: Number(el.dataset.stop), start: top + half, end: top + el.offsetHeight - half };
+    const start = top + half, steps = Number(el.dataset.steps ?? 1), span = (el.offsetHeight - half * 2) / steps;
+    const change = span * 0.1; // Half the distance over which one step turns into the next.
+    return Array.from({ length: steps }, (_, i) => ({
+      stop: Number(el.dataset.stop) + i,
+      start: start + span * i + (i ? change : 0),
+      end: start + span * (i + 1) - (i < steps - 1 ? change : 0),
+    }));
   });
 }
 

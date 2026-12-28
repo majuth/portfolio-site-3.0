@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP, usedIn } from './content';
-import type { Selection } from './content';
+import type { CSSProperties, ReactNode } from 'react';
+import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP } from './content';
 import { measureHolds, stopAt } from './scroll';
 import type { Hold } from './scroll';
 import type { Stage } from './world/stage';
 
-const groupOf = (skill: string) => SKILL_GROUPS.find((g) => g.skills.includes(skill))?.name;
 const external = { target: '_blank', rel: 'noreferrer' };
 
 export default function App() {
@@ -14,8 +13,6 @@ export default function App() {
   const stage = useRef<Stage | null>(null);
   const [active, setActive] = useState(0);
   const [has3d, setHas3d] = useState<boolean | null>(null);
-  const [selection, setSelection] = useState<Selection>({ project: PROJECTS[0].id, group: SKILL_GROUPS[0].name, skill: null });
-  const pick = (change: Partial<Selection>) => setSelection((now) => ({ ...now, ...change }));
 
   useEffect(() => {
     let holds: Hold[] = [];
@@ -35,12 +32,6 @@ export default function App() {
     // Loaded separately so the text never waits for the 3D code.
     import('./world/stage')
       .then(({ createStage }) => createStage(canvas.current!, fade.current!, {
-        onProject: (project) => pick({ project }),
-        onSkill: (skill) => {
-          // From the desk, a block leads on to the skills stop.
-          setSelection((now) => ({ ...now, skill, group: SKILL_GROUPS.find((g) => g.name === now.group && g.skills.includes(skill))?.name ?? groupOf(skill) ?? now.group }));
-          document.getElementById('skills')!.scrollIntoView();
-        },
         onOpen: (url) => window.open(url, '_blank', 'noopener'),
         onLost: () => setHas3d(false),
       }))
@@ -66,8 +57,6 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => { if (has3d) stage.current?.select(selection); }, [selection, has3d]);
-
   return (
     <div className={has3d === false ? 'app flat' : has3d ? 'app ready' : 'app'}>
       <a className="skip" href="#about">Skip to content</a>
@@ -78,8 +67,8 @@ export default function App() {
         <Title />
         <About />
         {ROLES.map((role, i) => <RoleSection key={role.id} index={i} />)}
-        <Projects current={selection.project} onPick={(project) => pick({ project })} />
-        <Skills selection={selection} onPick={pick} />
+        <Projects active={active} />
+        <Skills active={active} />
         <Contact />
       </main>
       {has3d && <SceneLabels active={active} />}
@@ -195,77 +184,49 @@ function RoleSection({ index }: { index: number }) {
   );
 }
 
-function Projects({ current, onPick }: { current: string; onPick: (id: string) => void }) {
-  const at = PROJECTS.findIndex((p) => p.id === current);
-  const step = (by: number) => onPick(PROJECTS[(at + by + PROJECTS.length) % PROJECTS.length].id);
+/** A pinned scene whose cards change as you scroll. All cards stay in the page for keyboards and screen readers. */
+function Steps({ id, title, first, active, cards }: { id: string; title: string; first: number; active: number; cards: { key: string; body: ReactNode }[] }) {
+  const section = useRef<HTMLElement>(null);
+  const current = Math.min(cards.length - 1, Math.max(0, active - first));
+  // Tabbing to a link in another card scrolls to that card.
+  const reveal = (i: number) => {
+    const el = section.current!;
+    if (i === current || el.closest('.flat')) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + ((el.offsetHeight - window.innerHeight) * (i + 0.5)) / cards.length);
+  };
   return (
-    <section id="projects" data-stop={STOP.projects} className="projects">
+    <section ref={section} id={id} data-stop={first} data-steps={cards.length} className={`steps ${id}`} style={{ '--steps': cards.length } as CSSProperties}>
       <div className="pin">
-        <div className="copy">
-          <h2>Projects</h2>
-          <p className="only-3d">Pick a poster to put it on the screen.</p>
-        </div>
+        <div className="copy"><h2>{title}</h2></div>
         <div className="panel">
-          {/* All cards are on the page; with 3D on, only the picked one shows. */}
-          {PROJECTS.map((p) => (
-            <article key={p.id} className={p.id === current ? 'card project on' : 'card project'}>
-              <h3>{p.name}</h3>
-              <p>{p.description}</p>
-              <ul className="tags built-with">{p.skills.map((s) => <li key={s}>{s}</li>)}</ul>
-              <a className="more" href={p.url} {...external}>{p.linkText}<span className="sr">: {p.name}</span></a>
+          {cards.map((card, i) => (
+            <article key={card.key} className={i === current ? 'card on' : 'card'} onFocus={() => reveal(i)}>
+              <p className="when" aria-hidden="true">{i + 1} of {cards.length}</p>
+              {card.body}
             </article>
           ))}
-          <div className="pager only-3d">
-            <button aria-label="Previous project" onClick={() => step(-1)}><Arrow /></button>
-            <span aria-live="polite"><span className="sr">{PROJECTS[at].name}, </span>{at + 1} of {PROJECTS.length}</span>
-            <button aria-label="Next project" onClick={() => step(1)}><Arrow flip /></button>
-          </div>
         </div>
       </div>
     </section>
   );
 }
 
-const Arrow = ({ flip }: { flip?: boolean }) => (
-  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
-    <path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+const Projects = ({ active }: { active: number }) => (
+  <Steps id="projects" title="Projects" first={STOP.projects} active={active} cards={PROJECTS.map((p) => ({ key: p.id, body: <>
+    <h3>{p.name}</h3>
+    <p>{p.description}</p>
+    <ul className="tags on-blocks">{p.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+    <a className="more" href={p.url} {...external}>{p.linkText}<span className="sr">: {p.name}</span></a>
+  </> }))} />
 );
 
-function Skills({ selection, onPick }: { selection: Selection; onPick: (change: Partial<Selection>) => void }) {
-  const { group, skill } = selection;
-  const places = skill ? usedIn(skill) : [];
-  return (
-    <section id="skills" data-stop={STOP.skills} className="skills">
-      <div className="pin">
-        <div className="copy">
-          <h2>Skills</h2>
-          <p className="only-3d">Tap a block to see where I used it.</p>
-        </div>
-        <div className="panel only-3d">
-          <div className="card" aria-live="polite">
-            <h3>{skill ?? group}</h3>
-            {!skill ? <p>{SKILL_GROUPS.find((g) => g.name === group)!.skills.length} skills. Pick one to learn more.</p>
-              : places.length ? <><p>Where I used it:</p><ul className="tags">{places.map((p) => <li key={p}>{p}</li>)}</ul></>
-              : <p>Part of my toolkit.</p>}
-          </div>
-          <div className="groups" role="group" aria-label="Skill groups">
-            {SKILL_GROUPS.map((g) => <button key={g.name} aria-pressed={g.name === group} onClick={() => onPick({ group: g.name, skill: null })}>{g.name}</button>)}
-          </div>
-        </div>
-        {/* The full list: the page itself without 3D, and a keyboard route to the blocks with it. */}
-        <dl className="all-skills">
-          {SKILL_GROUPS.slice(1).map((g) => (
-            <div key={g.name}>
-              <dt>{g.name}</dt>
-              <dd>{g.skills.map((s) => <button key={s} onFocus={() => onPick({ group: g.name, skill: s })} onClick={() => onPick({ group: g.name, skill: s })}>{s}<span className="sr">{usedIn(s).length ? `, used in ${usedIn(s).join(', ')}` : ''}</span></button>)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  );
-}
+const Skills = ({ active }: { active: number }) => (
+  <Steps id="skills" title="Skills" first={STOP.skills} active={active} cards={SKILL_GROUPS.map((g) => ({ key: g.name, body: <>
+    <h3>{g.name}</h3>
+    <ul className="tags on-blocks">{g.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+  </> }))} />
+);
 
 function Contact() {
   return (

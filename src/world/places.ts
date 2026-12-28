@@ -1,6 +1,6 @@
 import * as T from 'three';
-import { ABOUT, PERSON, PROJECTS, STOP } from '../content';
-import type { LandmarkId, Project } from '../content';
+import { ABOUT, PERSON, STOP } from '../content';
+import type { LandmarkId } from '../content';
 import { BLOCKS, DESK, LANDMARKS, MAILBOX, ROOM } from './layout';
 import { add, bake, ball, box, cyl, FONT, hitBox, loadImage, mat, picture, rnd, texture } from './kit';
 import type { Anchors } from './kit';
@@ -262,14 +262,10 @@ export function buildDesk(): Place & { screen: T.MeshBasicMaterial } {
   const outer = new T.Group();
   outer.add(g, base);
 
-  const open = (object: Project['object']) => `project:${PROJECTS.find((p) => p.object === object)?.id ?? ''}`;
   return {
     group: outer,
     screen,
-    hits: [
-      hitBox(g, open('basketball'), 1.2, 1.2, 1.2, -2.85, 0.65, 0.75),
-      hitBox(g, open('phone'), 1, 1.7, 0.7, 2.7, 0.9, 0.75),
-    ],
+    hits: [],
     anchors: {},
   };
 }

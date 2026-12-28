@@ -1,8 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { PROJECTS, SKILL_GROUPS } from '../content';
-import type { Selection } from '../content';
+import { PROJECTS, SKILL_GROUPS, STOP } from '../content';
 import { ICONS } from '../icons';
 import { BLOCKS, DESK } from './layout';
 import { fitText } from './gallery';
@@ -21,9 +20,6 @@ const SIZE = 0.8;
 
 interface Block { id: string; mesh: T.Group; spin: number; target: T.Vector3; scale: number; tilt: number }
 
-/** 'desk' brings the picked project's skills to the desk; otherwise the platform shows a whole group. */
-export type BlockMode = 'rest' | 'desk' | 'skills';
-
 /** Skill blocks: every skill in the content gets one, and the pile resizes to fit. */
 export function buildBlocks() {
   const group = new T.Group();
@@ -38,7 +34,6 @@ export function buildBlocks() {
     const shell = new T.Mesh(cube, mat('#eef0f8', { roughness: 0.4 }));
     shell.castShadow = shell.receiveShadow = true;
     mesh.add(shell, new T.Mesh(faces, face));
-    mesh.traverse((o) => { o.userData.action = `skill:${id}`; });
     group.add(mesh);
     return { id, mesh, spin: Math.sin(i * 4) * 0.28, target: new T.Vector3(), scale: 1, tilt: 0 };
   });
@@ -46,8 +41,7 @@ export function buildBlocks() {
   const byId = new Map(blocks.map((b) => [b.id, b]));
 
   let portrait = false;
-  let selection: Selection | null = null;
-  let mode: BlockMode = 'rest';
+  let stop = 0;
 
   function place(b: Block, x: number, y: number, z: number, scale: number, tilt = 0) {
     b.target.set(x, y, z);
@@ -62,8 +56,10 @@ export function buildBlocks() {
 
   function layout() {
     const shown = new Set<string>();
-    if (mode === 'desk') {
-      const used = PROJECTS.find((p) => p.id === selection?.project)?.skills ?? [];
+    const project = PROJECTS[stop - STOP.projects];
+    if (project) {
+      // At the desk: what this project was built with.
+      const used = project.skills;
       const scale = Math.min(portrait ? 0.92 : 1.15, 7.2 / used.length);
       used.forEach((id, i) => {
         shown.add(id);
@@ -71,23 +67,18 @@ export function buildBlocks() {
         place(b, DESK.x + (portrait ? 0 : 0.2) + (i - (used.length - 1) / 2) * 1.02 * scale, portrait ? 1.3 : -0.51 + (SIZE * scale) / 2, DESK.z + 3.5, scale, portrait ? 0.12 : 0);
       });
     } else {
-      const members = (SKILL_GROUPS.find((g) => g.name === selection?.group) ?? SKILL_GROUPS[0]).skills;
-      const picked = mode === 'skills' ? selection?.skill : null;
-      const pile = members.filter((id) => id !== picked);
+      // On the platform: a whole group. From further away, the nearest one.
+      const members = SKILL_GROUPS[Math.min(SKILL_GROUPS.length - 1, Math.max(0, stop - STOP.skills))].skills;
       // Bigger groups get more columns and smaller blocks.
       const room = portrait ? { across: 5, rows: 4, scale: 1 } : { across: 6, rows: 3, scale: 1.12 };
       const across = Math.max(room.across, Math.ceil(members.length / room.rows));
       const scale = room.scale * (room.across / across), step = SIZE * scale;
       const x = BLOCKS.x + (portrait ? 0 : 0.5), floor = -0.41;
-      pile.forEach((id, i) => {
+      members.forEach((id, i) => {
         shown.add(id);
-        const row = Math.floor(i / across), count = Math.min(across, pile.length - row * across);
+        const row = Math.floor(i / across), count = Math.min(across, members.length - row * across);
         place(byId.get(id)!, x + ((i % across) - (count - 1) / 2) * 1.02 * scale + (rnd(i) - 0.5) * 0.08 * scale, floor + step / 2 + row * (step + 0.005), BLOCKS.z + 0.4 + (rnd(i + 30) - 0.5) * 0.1, scale);
       });
-      if (picked && byId.has(picked)) {
-        shown.add(picked);
-        place(byId.get(picked)!, x, floor + Math.ceil(pile.length / across) * step + 0.95, BLOCKS.z + 0.7, 1.4, 0.18);
-      }
     }
     for (const b of blocks) if (!shown.has(b.id)) b.scale = 0;
   }
@@ -111,8 +102,8 @@ export function buildBlocks() {
   return {
     group,
     update,
-    select(next: Selection) { selection = next; layout(); },
-    setMode(value: BlockMode) { if (value === mode) return false; mode = value; layout(); return true; },
+    /** Show the blocks for a camera stop. */
+    setStop(value: number) { stop = value; layout(); },
     setPortrait(value: boolean) { portrait = value; layout(); update(0, true); },
   };
 }

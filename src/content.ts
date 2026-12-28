@@ -148,13 +148,12 @@ export interface Project {
   color: string;
   /** Screenshot in public/images/projects. Without one, a simple screen is drawn. */
   image?: string;
-  /** Desk object that also opens this project. */
-  object?: 'basketball' | 'phone';
 }
 
 /**
- * To add a project, add an entry here. It gets a poster on the wall, a turn on
- * the monitor, and its skills get blocks. The wall resizes the posters to fit.
+ * To add a project, add an entry here. It gets a poster on the wall, a scroll
+ * step with its screen on the monitor, and its skills get blocks. The wall
+ * resizes the posters to fit.
  */
 export const PROJECTS: Project[] = [
   {
@@ -174,7 +173,6 @@ export const PROJECTS: Project[] = [
     url: 'https://majuth.github.io/basketball-stats-site-lite/index.html',
     linkText: 'Open the site',
     color: '#1f6582',
-    object: 'basketball',
   },
   {
     id: 'slackbot',
@@ -184,7 +182,6 @@ export const PROJECTS: Project[] = [
     url: 'https://github.com/majuth/slack-demo',
     linkText: 'View the code',
     color: '#6b2a6d',
-    object: 'phone',
   },
   {
     id: 'course-selection',
@@ -206,9 +203,8 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-/** Each group is a set of blocks on the skills stop. The first is shown to begin with. */
+/** Each group is one scroll step on the skills stop, shown as a pile of blocks. */
 export const SKILL_GROUPS: { name: string; skills: string[] }[] = [
-  { name: 'Highlights', skills: ['Ruby', 'Rails', 'Python', 'TypeScript', 'JavaScript', 'Java', 'Kotlin', 'React', 'Angular', 'Node.js', 'MySQL', 'GraphQL', 'gRPC', 'AWS', 'Docker', 'LangChain'] },
   { name: 'Languages', skills: ['Ruby', 'Java', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS', 'Kotlin', 'C', 'C++', 'Shell', 'PowerShell'] },
   { name: 'Frameworks', skills: ['React', 'Rails', 'Angular', 'Node.js', 'Bootstrap', 'LangChain', 'Streamlit'] },
   { name: 'Data and APIs', skills: ['MySQL', 'SQL Server', 'Firebase', 'SQLite', 'FAISS', 'GraphQL', 'REST', 'gRPC', 'Protobuf', 'OpenAI API'] },
@@ -216,24 +212,15 @@ export const SKILL_GROUPS: { name: string; skills: string[] }[] = [
   { name: 'Practices', skills: ['Distributed Systems', 'Observability', 'Background Jobs', 'Code Review', 'Agile'] },
 ];
 
-/** Where a skill was used, worked out from the roles and projects above. */
-export function usedIn(skill: string): string[] {
-  const roles = ROLES.filter((r) => r.tags.includes(skill)).map((r) => (r.landmark === 'ops' ? 'Ontario Ministry' : r.landmark === 'rccs' ? 'Ryerson CCS' : r.company));
-  const projects = PROJECTS.filter((p) => p.skills.includes(skill)).map((p) => p.name);
-  return [...new Set([...roles, ...projects])];
-}
-
-/** Camera stops, in scroll order. */
-export const STOP = { title: 0, about: 1, firstRole: 2, projects: 2 + ROLES.length, skills: 3 + ROLES.length, contact: 4 + ROLES.length };
+/** Camera stops, in scroll order. Every role, project and skill group is one stop. */
+const firstRole = 2, projects = firstRole + ROLES.length, skills = projects + PROJECTS.length, contact = skills + SKILL_GROUPS.length;
+export const STOP = { title: 0, about: 1, firstRole, projects, skills, contact };
 
 export const MENU = [
   { label: 'Home', id: 'home', stops: [STOP.title] },
   { label: 'About', id: 'about', stops: [STOP.about] },
   { label: 'Experience', id: ROLES[0].id, stops: ROLES.map((_, i) => STOP.firstRole + i) },
-  { label: 'Projects', id: 'projects', stops: [STOP.projects] },
-  { label: 'Skills', id: 'skills', stops: [STOP.skills] },
+  { label: 'Projects', id: 'projects', stops: PROJECTS.map((_, i) => STOP.projects + i) },
+  { label: 'Skills', id: 'skills', stops: SKILL_GROUPS.map((_, i) => STOP.skills + i) },
   { label: 'Contact', id: 'contact', stops: [STOP.contact] },
 ];
-
-/** What is picked at the desk and among the blocks. */
-export interface Selection { project: string; group: string; skill: string | null }
