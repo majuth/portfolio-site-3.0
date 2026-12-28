@@ -94,14 +94,20 @@ function Header({ active }: { active: number }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); button.current?.focus(); } };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Keep the keyboard and screen readers in the menu while it covers the page.
+    const behind = document.querySelectorAll<HTMLElement>('main, .labels, .dots');
+    behind.forEach((el) => { el.inert = true; });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      behind.forEach((el) => { el.inert = false; });
+    };
   }, [open]);
   const current = MENU.findIndex((m) => m.stops.includes(active));
 
   return (
-    <header>
+    <header className={open ? 'open' : undefined}>
       <div className="bar">
-        <a className={active === 0 ? 'brand hidden' : 'brand'} href="#home" tabIndex={active === 0 ? -1 : undefined}>{PERSON.name}</a>
+        <a className={active === 0 && !open ? 'brand hidden' : 'brand'} href="#home" tabIndex={active === 0 && !open ? -1 : undefined} onClick={() => setOpen(false)}>{PERSON.name}</a>
         <button ref={button} className="burger" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
           <span /><span /><span />
         </button>
@@ -109,8 +115,16 @@ function Header({ active }: { active: number }) {
       <div className="progress" aria-hidden="true">{MENU.map((m, i) => <i key={m.id} className={i <= current ? 'on' : ''} />)}</div>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <nav id="menu" hidden={!open} aria-label="Main">
-                {MENU.map((m) => <a key={m.id} href={`#${m.id}`} onClick={() => setOpen(false)}>{m.label}</a>)}
-        <a href={LINKS.resume} {...external}>Resume (PDF)</a>
+        <ul className="places">
+          {MENU.map((m, i) => (
+            <li key={m.id}><a href={`#${m.id}`} aria-current={i === current ? 'true' : undefined} onClick={() => setOpen(false)}>{m.label}</a></li>
+          ))}
+        </ul>
+        <div className="elsewhere">
+          <a className="primary" href={LINKS.resume} {...external} onClick={() => setOpen(false)}>Resume</a>
+          <a href={LINKS.linkedin} {...external} onClick={() => setOpen(false)}>LinkedIn</a>
+          <a href={LINKS.github} {...external} onClick={() => setOpen(false)}>GitHub</a>
+        </div>
       </nav>
       <nav className={active === 0 ? 'dots hidden' : 'dots'} aria-label="Sections">
         {MENU.map((m, i) => (
