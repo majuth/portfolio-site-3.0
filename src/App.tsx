@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP } from './content';
-import { measureHolds, stopAt } from './scroll';
+import { measureFills, measureHolds, stopAt } from './scroll';
 import type { Hold } from './scroll';
 import type { Stage } from './world/stage';
 
@@ -16,13 +16,16 @@ export default function App() {
 
   useEffect(() => {
     let holds: Hold[] = [];
+    let fills = (_: number): number[] => [];
     let cancelled = false;
     const onScroll = () => {
       const position = stopAt(holds, window.scrollY);
       setActive(Math.round(position));
       stage.current?.goTo(position);
+      // Set directly, so the progress bars can follow every pixel without re-rendering.
+      fills(window.scrollY).forEach((fill, i) => document.querySelectorAll<HTMLElement>(`[data-fill="${i}"]`).forEach((el) => el.style.setProperty('--fill', `${(fill * 100).toFixed(1)}%`)));
     };
-    const measure = () => { holds = measureHolds(); onScroll(); };
+    const measure = () => { holds = measureHolds(); fills = measureFills(MENU.map((m) => m.id)); onScroll(); };
     // Section heights change when fonts load or "More" is opened.
     const observer = new ResizeObserver(measure);
     observer.observe(document.querySelector('main')!);
@@ -101,7 +104,7 @@ function Header({ active }: { active: number }) {
           <span /><span /><span />
         </button>
       </div>
-      <div className="progress" aria-hidden="true">{MENU.map((m, i) => <i key={m.id} className={i <= current ? 'on' : ''} />)}</div>
+      <div className="progress" aria-hidden="true">{MENU.map((m, i) => <i key={m.id} data-fill={i} />)}</div>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <nav id="menu" hidden={!open} aria-label="Main">
         <ul className="places">
@@ -117,7 +120,7 @@ function Header({ active }: { active: number }) {
       </nav>
       <nav className={active === 0 ? 'dots hidden' : 'dots'} aria-label="Sections">
         {MENU.map((m, i) => (
-          <a key={m.id} href={`#${m.id}`} aria-current={i === current ? 'true' : undefined}><span>{m.label}</span><i /></a>
+          <a key={m.id} href={`#${m.id}`} aria-current={i === current ? 'true' : undefined}><span>{m.label}</span><i data-fill={i} /></a>
         ))}
       </nav>
     </header>
@@ -199,10 +202,9 @@ function Steps({ id, title, first, active, cards }: { id: string; title: string;
     <section ref={section} id={id} data-stop={first} data-steps={cards.length} className={`steps ${id}`} style={{ '--steps': cards.length } as CSSProperties}>
       <div className="pin">
         <div className="copy"><h2>{title}</h2></div>
-        <div className="panel">
+        <div className={`panel left-${Math.min(2, cards.length - 1 - current)}`}>
           {cards.map((card, i) => (
-            <article key={card.key} className={i === current ? 'card on' : 'card'} onFocus={() => reveal(i)}>
-              <p className="when" aria-hidden="true">{i + 1} of {cards.length}</p>
+            <article key={card.key} className={i === current ? 'card on' : i < current ? 'card past' : 'card'} style={{ zIndex: cards.length - i }} onFocus={() => reveal(i)}>
               {card.body}
             </article>
           ))}

@@ -57,7 +57,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     Promise.all(['500 20px "Google Sans"', '700 20px "Google Sans"'].map((f) => document.fonts.load(f))),
     new Promise((r) => setTimeout(r, 2500)),
   ]);
-  const { moon, sky } = buildScenery(scene, phone);
+  const { moon, sky, lanterns } = buildScenery(scene, phone);
   const [room, landmarks] = await Promise.all([buildRoom(), buildLandmarks()]);
   const desk = buildDesk(), mailbox = buildMailbox(), blocks = buildBlocks();
   const gallery = await buildGallery(desk.screen);
@@ -171,6 +171,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       gallery.show(PROJECTS[T.MathUtils.clamp(stop - STOP.projects, 0, PROJECTS.length - 1)].id);
       blocksMoving = busy = true;
     }
+    if (lanterns(dt, stop, !jump && position === goal, still.matches)) busy = true;
     placeCamera();
     placeLabels();
     renderer.render(scene, camera);

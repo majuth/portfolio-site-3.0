@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { BLOCKS, DESK, LANDMARKS, MAILBOX, ROAD, ROOM } from './layout';
+import { buildLanterns } from './lanterns';
 import { add, mat, rnd, texture, treeGeometry } from './kit';
 
 const HORIZON = '#4b3f7d';
@@ -66,31 +67,8 @@ export function buildScenery(scene: T.Scene, light: boolean) {
   const road = add(scene, roadGeometry, mat('#ffb86b', { emissive: '#ff8a3c', emissiveIntensity: 0.45, side: T.DoubleSide }));
   road.castShadow = false;
 
-  // Lanterns
-  const lanterns = 15;
-  const post = new T.InstancedMesh(new T.CylinderGeometry(0.04, 0.05, 1, 8), mat('#2b2f55'), lanterns);
-  const bulb = new T.InstancedMesh(new T.SphereGeometry(0.13, 14, 10), mat('#ffe2a0', { emissive: '#ffc46b', emissiveIntensity: 2.2 }), lanterns);
-  const pool = new T.InstancedMesh(new T.PlaneGeometry(3.6, 3.6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({
-    map: texture(128, 128, (c) => {
-      const g = c.createRadialGradient(64, 64, 2, 64, 64, 64);
-      g.addColorStop(0, 'rgba(255,180,95,.26)');
-      g.addColorStop(1, 'rgba(255,160,90,0)');
-      c.fillStyle = g;
-      c.fillRect(0, 0, 128, 128);
-    }),
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-  }), lanterns);
+  const lanterns = buildLanterns(scene, curve);
   const m = new T.Matrix4();
-  for (let i = 0; i < lanterns; i++) {
-    const at = (i + 0.6) / 16, p = curve.getPoint(at), t = curve.getTangent(at);
-    const n = new T.Vector3(-t.z, 0, t.x).normalize().multiplyScalar(i % 2 ? 1.25 : -1.25);
-    const x = p.x + n.x, z = p.z + n.z;
-    post.setMatrixAt(i, m.makeTranslation(x, -0.1, z));
-    bulb.setMatrixAt(i, m.makeTranslation(x, 0.48, z));
-    pool.setMatrixAt(i, m.makeTranslation(x, -0.53, z));
-  }
-  post.castShadow = true;
-  scene.add(post, bulb, pool);
 
   // Forest, kept clear of the road, the room, the desk and the camera's path
   const spots: [number, number, number][] = [[-10.5, 19, 2.3], [-8.2, 15.5, 1.6], [10.8, 18.5, 2.5], [8.6, 14.5, 1.7], [-6, 8, 1.2], [10.5, 5, 1.3]];
@@ -119,5 +97,5 @@ export function buildScenery(scene: T.Scene, light: boolean) {
   peaks.computeBoundingSphere();
   scene.add(peaks);
 
-  return { moon, sky };
+  return { moon, sky, lanterns };
 }

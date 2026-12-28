@@ -65,6 +65,11 @@ Skills have their own stop. Scrolling swaps the blocks through Languages, Framew
 ### Contact
 A lit mailbox at the end of the road (not yet mocked up): email, LinkedIn, GitHub, resume.
 
+### Cues to keep scrolling
+- **Filling progress:** the bar at the top on phones, or the current dot on desktop, fills with every bit of scrolling.
+- **Stacked cards:** in Projects and Skills, the next cards peek out below. The top one slides away on scroll, and the last card has nothing under it.
+- **Lanterns:** at the title and each role, the road ahead starts dark. After a short pause the lanterns light up in turn. With reduced motion they are always lit.
+
 ## 3. How it works
 
 ```
@@ -76,6 +81,7 @@ src/
   icons.ts            skill logos (Simple Icons, CC0)
   world/layout.ts     where things are, and camera framing for desktop and phone
   world/scenery.ts    sky, road, lanterns, trees, mountains
+  world/lanterns.ts   lanterns that light the way ahead
   world/places.ts     room, landmarks, desk, mailbox
   world/gallery.ts    project posters and the monitor screen
   world/blocks.ts     skill blocks

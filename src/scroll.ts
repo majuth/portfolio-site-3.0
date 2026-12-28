@@ -16,6 +16,15 @@ export function measureHolds(): Hold[] {
   });
 }
 
+/** How far through each menu section the page is, from 0 to 1. */
+export function measureFills(ids: string[]) {
+  const half = window.innerHeight / 2;
+  const edges = ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top + window.scrollY);
+  edges[0] = half; // The first and last sections can only be half scrolled.
+  edges.push(document.documentElement.scrollHeight - half);
+  return (scrollY: number) => ids.map((_, i) => Math.min(1, Math.max(0, (scrollY + half - edges[i]) / (edges[i + 1] - edges[i]))));
+}
+
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** Position along the camera stops for a scroll offset, e.g. 2.4. */
