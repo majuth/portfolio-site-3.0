@@ -1,0 +1,216 @@
+// Every word, link and skill on the site lives here.
+// Updating the site after a resume change should only mean editing this file.
+
+const asset = (path: string) => import.meta.env.BASE_URL + path;
+
+export const PERSON = {
+  name: 'Majuth Kira',
+  title: 'Software Engineer',
+  /** Shown after the title. Set to '' to leave the employer out. */
+  employer: 'Shopify',
+  location: 'Toronto, ON',
+  email: 'majuthkira@gmail.com',
+};
+
+export const LINKS = {
+  resume: asset('Majuth_Resume.pdf'),
+  linkedin: 'https://www.linkedin.com/in/majuth/',
+  github: 'https://github.com/majuth',
+  email: `mailto:${PERSON.email}`,
+};
+
+export const ABOUT = {
+  bio: 'I work on high-traffic product APIs: making slow queries fast, and moving data without downtime. Before that I built full-stack web apps and Android features.',
+  education: {
+    school: 'Toronto Metropolitan University',
+    degree: 'Computer Science (Honours)',
+    years: '2018 to 2023',
+    honours: "Dean's List, 3.7 GPA",
+    extra: 'Course Union Year Rep: organized 30+ events for 1,000+ students',
+  },
+};
+
+export type LandmarkId = 'rccs' | 'ops' | 'td' | 'shopify';
+
+export interface Role {
+  id: string;
+  landmark: LandmarkId;
+  company: string;
+  title: string;
+  dates: string;
+  stats: { value: string; label: string }[];
+  summary: string;
+  more: string[];
+  tags: string[];
+}
+
+/** Oldest first: this is the order they appear along the road. */
+export const ROLES: Role[] = [
+  {
+    id: 'rccs-2020',
+    landmark: 'rccs',
+    company: 'Ryerson Computing & Communication Services',
+    title: 'Full Stack Developer Intern',
+    dates: 'Jun to Aug 2020',
+    stats: [
+      { value: '10+', label: 'Workspace scripts' },
+      { value: '15+', label: 'support pages' },
+    ],
+    summary: 'Extended Google Workspace apps with JavaScript scripts built on the Workspace API.',
+    more: ['Developed client support pages for Ryerson Google Workspace using Adobe AEM.'],
+    tags: ['JavaScript', 'Adobe AEM'],
+  },
+  {
+    id: 'ops-2020',
+    landmark: 'ops',
+    company: 'Ontario Ministry of Government and Consumer Services',
+    title: 'Systems Developer Intern',
+    dates: 'Sep to Dec 2020',
+    stats: [{ value: '50+', label: 'spreadsheets into Power BI' }],
+    summary: 'Consolidated scattered data into spreadsheets that fed advanced statistics in Power BI.',
+    more: ['Maintained PowerShell scripts that read Microsoft SQL data and generated Power BI reports.'],
+    tags: ['PowerShell', 'SQL Server', 'Power BI'],
+  },
+  {
+    id: 'ops-2022',
+    landmark: 'ops',
+    company: 'Ontario Ministry of Government and Consumer Services',
+    title: 'Software Developer Intern',
+    dates: 'Jan to Apr 2022',
+    stats: [
+      { value: '20%', label: 'better speed and API performance' },
+      { value: '12+', label: 'UI elements' },
+    ],
+    summary: 'Developed a full-stack React website with scalable UI elements in Bootstrap and CSS.',
+    more: ['Improved site speed and API performance through back-end work in Node.js.'],
+    tags: ['React', 'Node.js', 'Bootstrap', 'CSS'],
+  },
+  {
+    id: 'td-2022',
+    landmark: 'td',
+    company: 'TD Bank',
+    title: 'Software Engineer Intern',
+    dates: 'May to Aug 2022',
+    stats: [{ value: '5M+', label: 'Android users of the app' }],
+    summary: "Developed reward partner menus for TD's Android banking app.",
+    more: [
+      'Implemented and tested modern mobile UI with designers and QA, using Figma.',
+      'Worked with the back-end team to integrate secure, efficient REST APIs.',
+    ],
+    tags: ['Kotlin', 'Java', 'XML', 'Figma', 'REST'],
+  },
+  {
+    id: 'shopify-intern',
+    landmark: 'shopify',
+    company: 'Shopify',
+    title: 'Software Engineer Intern',
+    dates: 'Jan to Aug 2025',
+    stats: [
+      { value: 'Billions', label: 'of products covered' },
+      { value: 'Millions', label: 'of discrepancies fixed' },
+    ],
+    summary: 'Designed and shipped a system that detects corrupted product data and heals it in the background.',
+    more: [
+      'Background jobs check 1% of product API traffic and fix discrepancies that blocked merchants.',
+      'Prepared 20+ synthetic Playwright tests that caught API performance regressions.',
+      'Found and resolved 20+ bugs in the Ruby codebase using stack traces and logging tools.',
+    ],
+    tags: ['Ruby', 'Background Jobs', 'Playwright'],
+  },
+  {
+    id: 'shopify-swe2',
+    landmark: 'shopify',
+    company: 'Shopify',
+    title: 'Software Engineer II',
+    dates: 'Aug 2025 to now',
+    stats: [
+      { value: '20M', label: 'queries a day' },
+      { value: '450 → 160ms', label: 'p95 latency' },
+    ],
+    summary: 'Owned the migration of Shop app product loading to a gRPC endpoint, using pipeline batching to optimize queries.',
+    more: [
+      'Built the hydration components of a Ruby gem that unified product loading for 8+ services.',
+      'Led a no-downtime migration of product measurements into a dedicated MySQL table serving 4 million+ merchants.',
+      'Batched up to 2,048 serial queries into one, helping raise the limit from 100 to 2,048 variants per product.',
+      'Moved product caching to Rails cache, cutting caching costs by over 30%.',
+    ],
+    tags: ['Ruby', 'Rails', 'gRPC', 'Protobuf', 'MySQL', 'GraphQL', 'REST'],
+  },
+];
+
+export interface Project {
+  id: 'contextualizer' | 'basketball' | 'slackbot';
+  name: string;
+  /** The desk object that opens it. */
+  object: string;
+  description: string;
+  skills: string[];
+  url: string;
+  linkText: string;
+}
+
+export const PROJECTS: Project[] = [
+  {
+    id: 'contextualizer',
+    name: 'AI Article Contextualizer',
+    object: 'Monitor',
+    description: 'Ask questions about an article and get answers grounded in its text. A RAG app built on OpenAI embeddings and FAISS vector search.',
+    skills: ['Python', 'LangChain', 'OpenAI API', 'FAISS', 'Streamlit'],
+    url: 'https://github.com/majuth/ai-article',
+    linkText: 'View the code',
+  },
+  {
+    id: 'basketball',
+    name: 'Basketball Stats',
+    object: 'Basketball',
+    description: 'A mobile-friendly Angular site with current NBA stats for all 450+ players and 30 teams.',
+    skills: ['Angular', 'REST', 'Bootstrap', 'HTML', 'CSS', 'JavaScript'],
+    url: 'https://majuth.github.io/basketball-stats-site-lite/index.html',
+    linkText: 'Open the site',
+  },
+  {
+    id: 'slackbot',
+    name: 'Slack Bot',
+    object: 'Phone',
+    description: 'A channel bot that runs commands and chats with people through a REST API integration.',
+    skills: ['Python', 'Ngrok', 'REST', 'Git'],
+    url: 'https://github.com/majuth/slack-demo',
+    linkText: 'View the code',
+  },
+];
+
+export const EARLIER_WORK = [
+  { name: 'Android calculator', url: 'https://github.com/majuth/Calculator-App' },
+  { name: 'Course selection site', url: 'https://github.com/Ctrl-Alt-Defeat-RUHacks/RUPrint' },
+];
+
+export const SKILL_GROUPS: { name: string; skills: string[] }[] = [
+  { name: 'Languages', skills: ['Ruby', 'Java', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS', 'Kotlin', 'C', 'C++', 'Shell', 'PowerShell'] },
+  { name: 'Frameworks', skills: ['React', 'Rails', 'Angular', 'Node.js', 'Bootstrap', 'LangChain', 'Streamlit'] },
+  { name: 'Data and APIs', skills: ['MySQL', 'SQL Server', 'Firebase', 'SQLite', 'FAISS', 'GraphQL', 'REST', 'gRPC', 'Protobuf', 'OpenAI API'] },
+  { name: 'Tools', skills: ['Git', 'AWS', 'Claude Code', 'Docker', 'Cursor', 'Playwright', 'Figma', 'Power BI', 'Jira', 'Bitbucket'] },
+  { name: 'Practices', skills: ['Distributed Systems', 'Observability', 'Background Jobs', 'Code Review', 'Agile'] },
+];
+
+/** Blocks that always sit in front of the desk. */
+export const MAIN_BLOCKS = ['Ruby', 'Rails', 'Python', 'TypeScript', 'JavaScript', 'Java', 'Kotlin', 'React', 'Angular', 'Node.js', 'MySQL', 'GraphQL', 'gRPC', 'AWS', 'Docker', 'LangChain'];
+
+/** Where a skill was used, worked out from the roles and projects above. */
+export function usedIn(skill: string): string[] {
+  const roles = [...ROLES].reverse().filter((r) => r.tags.includes(skill)).map((r) => (r.landmark === 'ops' ? 'Ontario Ministry' : r.landmark === 'rccs' ? 'Ryerson CCS' : r.company));
+  const projects = PROJECTS.filter((p) => p.skills.includes(skill)).map((p) => p.name);
+  return [...new Set([...roles, ...projects])];
+}
+
+/** Camera stops, in scroll order. */
+export const STOP = { title: 0, about: 1, firstRole: 2, projects: 2 + ROLES.length, contact: 3 + ROLES.length };
+
+export const MENU = [
+  { label: 'Home', id: 'home', stops: [STOP.title] },
+  { label: 'About', id: 'about', stops: [STOP.about] },
+  { label: 'Experience', id: ROLES[0].id, stops: ROLES.map((_, i) => STOP.firstRole + i) },
+  { label: 'Projects & skills', id: 'projects', stops: [STOP.projects] },
+  { label: 'Contact', id: 'contact', stops: [STOP.contact] },
+];
+
+export type Selection = { kind: 'project'; id: Project['id'] } | { kind: 'skill'; id: string };
