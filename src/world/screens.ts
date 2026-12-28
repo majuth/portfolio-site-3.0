@@ -10,6 +10,7 @@ const W = 1280, H = 746;
 export async function buildScreens(monitor: T.MeshBasicMaterial) {
   const screens = new Map(await Promise.all(PROJECTS.map(async (p) => [p.id, texture(W, H, await screenFor(p))] as const)));
   return {
+    textures: [...screens.values()],
     show(id: string) { monitor.map = screens.get(id)!; monitor.needsUpdate = true; },
   };
 }

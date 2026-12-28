@@ -71,6 +71,7 @@ A lit mailbox at the end of the road (not yet mocked up): email, LinkedIn, GitHu
 - **Stacked cards:** in Projects and Skills, the next cards peek out below. The top one slides up with the page, and the last card has nothing under it.
 - **Lanterns:** driven only by scrolling, one by one, and they go out again on the way back. The title lights the whole road; each role lights the way to the next. With reduced motion they are always lit.
 - **Scroll distance:** moving between stops takes one screen of scrolling. Every stop also pauses, pinned in place: 60% of a screen, or a full screen for each role (`min-height` in `styles.css`; 100vh of it is the move).
+- **Touch screens:** sections are placed by code instead of `position: sticky`, which shakes in Safari on iPhone as content locks into place.
 
 ## 3. How it works
 

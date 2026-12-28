@@ -31,6 +31,18 @@ export function measureSteps() {
   });
 }
 
+/**
+ * Where each section's content belongs on screen, in pixels from the top: the same places as `position: sticky`.
+ * Safari on iPhone scrolls sticky content first and corrects it a moment later, so it shakes as it locks into place.
+ */
+export function measurePins() {
+  return [...document.querySelectorAll<HTMLElement>('.pin')].map((el) => {
+    const section = el.closest('section')!, top = section.getBoundingClientRect().top + window.scrollY;
+    const end = top + section.offsetHeight - el.offsetHeight;
+    return { el, at: (scrollY: number) => scrollY < top ? top - scrollY : Math.min(0, end - scrollY) };
+  });
+}
+
 /** A stop holds while its section is pinned, then takes one screen of scrolling to reach the next. Sections with data-steps contain that many stops. */
 export function measureHolds(): Hold[] {
   const vh = screen;

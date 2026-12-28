@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP } from './content';
-import { measureFills, measureHolds, measureScreen, measureSteps, stopAt, wayAt } from './scroll';
+import { measureFills, measureHolds, measurePins, measureScreen, measureSteps, stopAt, wayAt } from './scroll';
 import type { Hold } from './scroll';
 import type { Stage } from './world/stage';
 
 const external = { target: '_blank', rel: 'noreferrer' };
+
+const TOUCH = matchMedia('(pointer: coarse)').matches;
 
 export default function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -17,6 +19,7 @@ export default function App() {
   useEffect(() => {
     let holds: Hold[] = [];
     let steps: ReturnType<typeof measureSteps> = [];
+    let pins: ReturnType<typeof measurePins> = [];
     let bars: HTMLElement[] = [];
     let fills = (_: number): number[] => [];
     let cancelled = false;
@@ -24,25 +27,54 @@ export default function App() {
       const position = stopAt(holds, window.scrollY);
       setActive(Math.round(position));
       stage.current?.goTo(position, wayAt(holds, window.scrollY));
-      for (const { el, at } of steps) set(el, '--at', at(window.scrollY).toFixed(4));
+      if (!gliding) gliding = requestAnimationFrame(glide);
       // Set directly, so the progress bars can follow every pixel without re-rendering.
       const filled = fills(window.scrollY);
       for (const el of bars) set(el, '--fill', `${(filled[Number(el.dataset.fill)] * 100).toFixed(1)}%`);
+    };
+    // The cards, and on touch screens every section, ease towards the scroll position on each frame.
+    // Phones scroll the page on their own clock, so following scroll events directly looks jittery.
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let gliding = 0, last = 0, eased = window.scrollY, latest = eased;
+    const glide = (now: number) => {
+      const goal = window.scrollY, gap = Math.abs(goal - eased);
+      // Jumps from the menu go straight there.
+      const done = still.matches || gap < 0.2 || Math.abs(goal - latest) > window.innerHeight * 1.2;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      eased = done ? goal : eased + (goal - eased) * (1 - Math.exp(-dt * 18));
+      latest = goal;
+      place();
+      last = done ? 0 : now;
+      gliding = done ? 0 : requestAnimationFrame(glide);
+    };
+    const place = () => {
+      for (const { el, at } of steps) set(el, '--at', at(eased).toFixed(4));
+      for (const { el, at } of pins) set(el, '--y', `${at(eased).toFixed(2)}px`);
     };
     const set = (el: HTMLElement, name: string, value: string) => { if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value); };
     const measure = () => {
       measureScreen();
       holds = measureHolds();
       steps = measureSteps();
+      if (TOUCH) pins = measurePins();
       fills = measureFills(MENU.map((m) => m.id));
       bars = [...document.querySelectorAll<HTMLElement>('[data-fill]')];
       onScroll();
+      place();
+    };
+    // Fixed sections do not scroll into view by themselves when a link in them gets focus.
+    const onFocus = (e: FocusEvent) => {
+      const section = (e.target as HTMLElement).closest<HTMLElement>('section:not([data-steps])');
+      if (!TOUCH || !section) return;
+      const { top, bottom } = section.getBoundingClientRect();
+      if (top > 1 || bottom < window.innerHeight * 0.9) window.scrollTo({ top: section.offsetTop + 1, behavior: 'instant' });
     };
     // Section heights change when fonts load or "More" is opened.
     const observer = new ResizeObserver(measure);
     observer.observe(document.querySelector('main')!);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', measure);
+    document.addEventListener('focusin', onFocus);
 
     // Loaded separately so the text never waits for the 3D code.
     import('./world/stage')
@@ -64,16 +96,18 @@ export default function App() {
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(gliding);
       observer.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', measure);
+      document.removeEventListener('focusin', onFocus);
       stage.current?.dispose();
       stage.current = null;
     };
   }, []);
 
   return (
-    <div className={has3d === false ? 'app flat' : has3d ? 'app ready' : 'app'}>
+    <div className={has3d === false ? 'app flat' : has3d ? `app ready${TOUCH ? ' touch' : ''}` : 'app'}>
       <a className="skip" href="#about">Skip to content</a>
       <canvas ref={canvas} aria-hidden="true" />
       <div ref={fade} className="fade" aria-hidden="true" />

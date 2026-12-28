@@ -232,6 +232,24 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
   window.addEventListener('pointermove', move, { passive: true });
   canvas.addEventListener('webglcontextlost', lost);
   resize();
+  warmUp();
+
+  /** Draw everything once while the canvas is still hidden, so nothing has to be prepared in the middle of a scroll. */
+  function warmUp() {
+    const shownBefore = new Map<T.Object3D, boolean>(), culled: T.Object3D[] = [];
+    placeCamera();
+    // Hiding a group also removes its lights, which needs its own set of shaders. So draw with the groups hidden, then shown.
+    scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+    for (const g of beyondTitle) g.visible = false;
+    renderer.render(scene, camera);
+    scene.traverse((o) => { shownBefore.set(o, o.visible); o.visible = true; });
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    for (const t of screens.textures) renderer.initTexture(t);
+    shownBefore.forEach((v, o) => { o.visible = v; });
+    for (const o of culled) o.frustumCulled = true;
+    renderer.shadowMap.needsUpdate = true;
+  }
 
   return {
     goTo(next, nextWay) {

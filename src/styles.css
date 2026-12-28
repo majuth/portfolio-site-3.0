@@ -26,6 +26,8 @@ section { position: relative; min-height: 160vh; }
 section.role { min-height: 200vh; }
 section.contact { min-height: 100vh; min-height: 100svh; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+/* Touch screens: placed by the code in App.tsx, because sticky content shakes in Safari on iPhone. */
+.touch .pin { position: fixed; left: 0; right: 0; transform: translateY(var(--y, 0)); }
 h2 { font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
 .copy { position: absolute; left: var(--edge); top: 100px; width: min(430px, 40vw); text-shadow: 0 1px 14px #14163acc; }
 .copy p { margin-top: 14px; }
