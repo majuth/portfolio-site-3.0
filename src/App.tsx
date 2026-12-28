@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP } from './content';
-import { measureFills, measureHolds, stopAt, wayAt } from './scroll';
+import { measureFills, measureHolds, stepAt, stopAt, wayAt } from './scroll';
 import type { Hold } from './scroll';
 import type { Stage } from './world/stage';
 
@@ -26,11 +26,7 @@ export default function App() {
       // Set directly, so the progress bars can follow every pixel without re-rendering.
       fills(window.scrollY).forEach((fill, i) => document.querySelectorAll<HTMLElement>(`[data-fill="${i}"]`).forEach((el) => el.style.setProperty('--fill', `${(fill * 100).toFixed(1)}%`)));
     };
-    const moveCards = () => document.querySelectorAll<HTMLElement>('[data-steps]').forEach((el) => {
-      const last = Number(el.dataset.steps) - 1;
-      const through = -el.getBoundingClientRect().top / (el.offsetHeight - window.innerHeight);
-      el.style.setProperty('--at', (Math.min(1, Math.max(0, through)) * last).toFixed(4));
-    });
+    const moveCards = () => document.querySelectorAll<HTMLElement>('[data-steps]').forEach((el) => el.style.setProperty('--at', stepAt(el).toFixed(4)));
     const measure = () => { holds = measureHolds(); fills = measureFills(MENU.map((m) => m.id)); onScroll(); };
     // Section heights change when fonts load or "More" is opened.
     const observer = new ResizeObserver(measure);
@@ -202,7 +198,7 @@ function Steps({ id, title, first, active, cards }: { id: string; title: string;
     const el = section.current!;
     if (i === current || el.closest('.flat')) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + ((el.offsetHeight - window.innerHeight) * i) / Math.max(1, cards.length - 1));
+    window.scrollTo(0, top + (el.offsetHeight / cards.length) * i + 1);
   };
   return (
     <section ref={section} id={id} data-stop={first} data-steps={cards.length} className={`steps ${id}`} style={{ '--steps': cards.length } as CSSProperties}>

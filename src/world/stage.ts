@@ -151,7 +151,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       if (jump <= -1) jump = 0;
       busy = true;
     } else if (Math.abs(goal - position) > 0.0005) {
-      position = still.matches ? goal : position + (goal - position) * (1 - Math.exp(-dt * 7));
+      position = still.matches ? goal : position + (goal - position) * (1 - Math.exp(-dt * 5));
       busy = true;
     } else position = goal;
 

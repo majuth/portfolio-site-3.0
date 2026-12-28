@@ -1,5 +1,18 @@
 export interface Hold { stop: number; start: number; end: number }
 
+/** For a section with several steps: the scroll length of each, and how much of that is a pause. */
+function pace(el: HTMLElement, steps: number) {
+  const each = el.offsetHeight / steps;
+  return { each, pause: Math.max(0, each - window.innerHeight) };
+}
+
+/** Which step a section is on, e.g. 1.4 when moving from the second to the third. */
+export function stepAt(el: HTMLElement): number {
+  const steps = Number(el.dataset.steps), { each, pause } = pace(el, steps);
+  const scrolled = Math.max(0, -el.getBoundingClientRect().top), i = Math.floor(scrolled / each);
+  return Math.min(steps - 1, i + Math.max(0, scrolled - i * each - pause) / (each - pause));
+}
+
 /** A stop holds while its section is pinned, then takes one screen of scrolling to reach the next. Sections with data-steps contain that many stops. */
 export function measureHolds(): Hold[] {
   const vh = window.innerHeight;
@@ -9,10 +22,8 @@ export function measureHolds(): Hold[] {
     const stop = Number(el.dataset.stop), steps = Number(el.dataset.steps ?? 1);
     const start = top + half, end = top + el.offsetHeight - half;
     if (steps === 1) return [{ stop, start, end }];
-    return Array.from({ length: steps }, (_, i) => {
-      const at = start + ((end - start) * i) / (steps - 1);
-      return { stop: stop + i, start: at, end: at };
-    });
+    const { each, pause } = pace(el, steps);
+    return Array.from({ length: steps }, (_, i) => ({ stop: stop + i, start: start + each * i, end: start + each * i + pause }));
   });
 }
 

@@ -70,7 +70,7 @@ A lit mailbox at the end of the road (not yet mocked up): email, LinkedIn, GitHu
 - **Filling progress:** the bar at the top on phones, or the current dot on desktop, fills with every bit of scrolling.
 - **Stacked cards:** in Projects and Skills, the next cards peek out below. The top one slides up with the page, and the last card has nothing under it.
 - **Lanterns:** driven only by scrolling, one by one, and they go out again on the way back. The title lights the whole road; each role lights the way to the next. With reduced motion they are always lit.
-- **Scroll distance:** moving between stops always takes one screen of scrolling. The title and each role also pause, pinned in place, for an extra 40% and 60% of a screen (`min-height` in `styles.css`).
+- **Scroll distance:** moving between stops takes one screen of scrolling. Every stop also pauses, pinned in place: 60% of a screen, or a full screen for each role (`min-height` in `styles.css`; 100vh of it is the move).
 
 ## 3. How it works
 
