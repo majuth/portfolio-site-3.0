@@ -2,7 +2,7 @@ import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { LINKS, PROJECTS, STOP } from '../content';
 import { buildBlocks } from './blocks';
-import { buildGallery } from './gallery';
+import { buildScreens } from './screens';
 import { buildScenery } from './scenery';
 import { buildBlockStand, buildDesk, buildLandmarks, buildMailbox, buildRoom } from './places';
 import { DESK, shots } from './layout';
@@ -61,9 +61,9 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
   const { moon, sky, lanterns } = buildScenery(scene, phone);
   const [room, landmarks] = await Promise.all([buildRoom(), buildLandmarks()]);
   const desk = buildDesk(), mailbox = buildMailbox(), blocks = buildBlocks();
-  const gallery = await buildGallery(desk.screen);
+  const screens = await buildScreens(desk.screen);
   // Hidden behind the title so the opening view stays uncluttered.
-  const beyondTitle = [landmarks, desk.group, gallery.group, buildBlockStand(), blocks.group, mailbox.group];
+  const beyondTitle = [landmarks, desk.group, buildBlockStand(), blocks.group, mailbox.group];
   scene.add(room.group, ...beyondTitle);
   const anchors: Anchors = room.anchors;
   const clickable = [...room.hits, ...mailbox.hits];
@@ -81,7 +81,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    list = shots(portrait);
+    list = shots(portrait, width < 600 && height < 740);
     framed = portrait ? FRAMED.portrait : FRAMED.landscape;
     blocks.setPortrait(portrait);
     renderer.shadowMap.needsUpdate = true;
@@ -169,7 +169,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     if (stop !== shown) {
       shown = stop;
       blocks.setStop(stop);
-      gallery.show(PROJECTS[T.MathUtils.clamp(stop - STOP.projects, 0, PROJECTS.length - 1)].id);
+      screens.show(PROJECTS[T.MathUtils.clamp(stop - STOP.projects, 0, PROJECTS.length - 1)].id);
       blocksMoving = busy = true;
     }
     if (lanterns(dt, way, still.matches)) busy = true;

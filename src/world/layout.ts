@@ -4,8 +4,6 @@ import type { LandmarkId } from '../content';
 /** Where things are. The road runs along -z, from the title to the desk. */
 export const ROOM = { x: -34, z: 10 };
 export const DESK = { x: 0, z: -43 };
-/** Where posters go: above the monitor, on the wall behind the desk. */
-export const WALL = { width: 8, top: 7.55, z: DESK.z - 1.75, posters: { x: 3.45, bottom: 4.7, top: 7.3 } };
 export const BLOCKS = { x: 19, z: -40 };
 export const MAILBOX = { x: 38, z: -38 };
 export const LANDMARKS: Record<LandmarkId, { x: number; z: number; scale: number }> = {
@@ -23,8 +21,8 @@ export interface Shot {
   moon: [number, number];
 }
 
-/** Camera framing for every stop, in scroll order. */
-export function shots(portrait: boolean): Shot[] {
+/** Camera framing for every stop, in scroll order. `short` is a small phone, with less room between heading and card. */
+export function shots(portrait: boolean, short: boolean): Shot[] {
   const list: Shot[] = [
     portrait
       ? { from: [0, 3.6, 31], to: [0, 6.4, 0], fov: 50, moon: [0, 13] }
@@ -42,10 +40,10 @@ export function shots(portrait: boolean): Shot[] {
       ? { from: [x * 0.3 + side, 5.2, z + 19 * near], to: [x * 0.8, -0.9 * scale, z], fov: 40, moon: [14, 34] }
       : { from: [side, 3.4 * near, z + 11 * near], to: [x * 0.42 + side * 0.6, 1.6 * scale, z], fov: 44, moon: [x > 0 ? -7 : 24, 21] });
   });
-  // Projects: the desk with the gallery wall above it. The camera stays put for every project.
+  // Projects: close on the monitor and the blocks in front of it. The camera stays put for every project.
   const desk: Shot = portrait
-    ? { from: [0, 6.6, DESK.z + 22], to: [0, 2.2, DESK.z], fov: 38, moon: [-40, 60] }
-    : { from: [-1.4, 5.8, DESK.z + 15.5], to: [-2.3, 2.95, DESK.z], fov: 40, moon: [-60, 60] };
+    ? { from: [0, short ? 5.2 : 4.6, DESK.z + (short ? 22.5 : 18)], to: [0, short ? 0.2 : 0.7, DESK.z], fov: 38, moon: [14, 34] }
+    : { from: [-1.4, 4, DESK.z + 12.6], to: [-2.1, 2, DESK.z], fov: 40, moon: [22, 22] };
   list.push(...PROJECTS.map(() => desk));
   // Skills: the block platform beside the desk
   const stand: Shot = portrait

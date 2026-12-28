@@ -144,16 +144,15 @@ export interface Project {
   skills: string[];
   url: string;
   linkText: string;
-  /** Poster colour. */
+  /** Background colour on the monitor, behind the picture or the name. */
   color: string;
   /** Screenshot in public/images/projects. Without one, a simple screen is drawn. */
   image?: string;
 }
 
 /**
- * To add a project, add an entry here. It gets a poster on the wall, a scroll
- * step with its screen on the monitor, and its skills get blocks. The wall
- * resizes the posters to fit.
+ * To add a project, add an entry here. It gets a scroll step with
+ * its own screen on the monitor, and its skills get blocks.
  */
 export const PROJECTS: Project[] = [
   {

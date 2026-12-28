@@ -1,6 +1,6 @@
 # Portfolio 3.0 build plan
 
-A scrolling 3D portfolio: Title → About room → Experience road → Projects wall → Skills blocks → Contact.
+A scrolling 3D portfolio: Title → About room → Experience road → Projects desk → Skills blocks → Contact.
 It is a static site, published to GitHub Pages with `npm run deploy`, the same way as 2.0.
 
 ![Storyboard](images/storyboard.png)
@@ -47,13 +47,14 @@ Four landmarks. Each card shows one or two results, with "More" for the rest.
 
 Shopify is the largest building and the first stop. Its first card leads with 450 → 160ms.
 
-### Projects wall
+### Projects desk
 
-Every project is a poster on the wall behind the desk. The scene stays put while scrolling steps through the projects: each one lights up its poster, fills the monitor, shows its card and brings its skill blocks to the desk.
+A large monitor on a desk, with skill blocks in front. The scene stays put while scrolling steps through the projects: each one fills the monitor, shows its card and brings the blocks it was built with.
 
 - Projects: AI Article Contextualizer, Basketball Stats, Slack Bot, Course Selection Site, Android Calculator.
 - Nothing needs clicking except the link on each card.
-- The posters resize to fit however many projects there are. Checked with 12.
+- Any number of projects fits, since each one is just another scroll step.
+- The posters that used to hang above the desk were removed once projects stopped being clickable.
 
 ### Skills blocks
 
@@ -84,7 +85,7 @@ src/
   world/scenery.ts    sky, road, lanterns, trees, mountains
   world/lanterns.ts   lanterns that light the way ahead
   world/places.ts     room, landmarks, desk, mailbox
-  world/gallery.ts    project posters and the monitor screen
+  world/screens.ts    what the monitor shows for each project
   world/blocks.ts     skill blocks
   world/stage.ts      renderer, camera movement, clicks
 public/               CNAME, resume, icons, share image
@@ -130,7 +131,7 @@ Same command as 2.0:
 | 2. World and camera | Sky, terrain, road, camera stops, menu, progress bar | You can scroll through every stop on desktop and phone |
 | 3. Title and About | Opening scene, room, diploma, links | Matches mockups 1 and 2 |
 | 4. Experience | Four landmarks, six role cards | Every role is reachable by scroll, menu and keyboard |
-| 5. Projects & skills | Poster wall, project cards, blocks | Scrolling steps through every project and skill group |
+| 5. Projects & skills | Desk, project cards, blocks | Scrolling steps through every project and skill group |
 | 6. Contact and polish | Mailbox, transitions, share image, page details | All links work |
 | 7. Phones and speed | Quality levels, fallback, real device tests | Section 3 targets are met on a real iPhone and Android phone |
 | 8. Go live | Domain switch | majuth.com serves 3.0 over HTTPS |

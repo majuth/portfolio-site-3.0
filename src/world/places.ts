@@ -196,11 +196,11 @@ export function buildDesk(): Place & { screen: T.MeshBasicMaterial } {
   for (const x of [-3.8, 3.8]) for (const z of [-1.6, 1.6]) box(g, 0.2, 2.5, 0.2, '#2a3550', x, -1.35, z);
 
   // Monitor
-  box(g, 4.3, 2.6, 0.16, '#0b0f1a', 0, 2.05, -0.9, 0.1);
+  box(g, 5.7, 3.42, 0.16, '#0b0f1a', 0, 2.42, -0.9, 0.1);
   cyl(g, 0.13, 0.16, 0.9, '#6a7690', 0, 0.5, -1);
-  cyl(g, 0.7, 0.75, 0.07, '#6a7690', 0, 0.17, -0.95);
+  cyl(g, 0.9, 0.95, 0.07, '#6a7690', 0, 0.17, -0.95);
   const screen = new T.MeshBasicMaterial({ toneMapped: false });
-  add(g, new T.PlaneGeometry(4.08, 2.38), screen, 0, 2.05, -0.81).castShadow = false;
+  add(g, new T.PlaneGeometry(5.46, 3.18), screen, 0, 2.42, -0.81).castShadow = false;
 
   // Keyboard and mouse
   box(g, 2.3, 0.1, 0.8, '#e8ecf5', -0.1, 0.2, 0.85);
@@ -209,7 +209,7 @@ export function buildDesk(): Place & { screen: T.MeshBasicMaterial } {
   box(g, 0.32, 0.12, 0.5, '#e8ecf5', 1.5, 0.2, 0.9, 0.06);
 
   // Basketball
-  const bb = ball(g, 0.52, mat('#e8702a', { roughness: 0.75 }), -2.85, 0.65, 0.75);
+  const bb = ball(g, 0.52, mat('#e8702a', { roughness: 0.75 }), -3.35, 0.65, 0.95);
   for (const [x, y] of [[0, 0], [0, Math.PI / 2], [Math.PI / 2, 0]]) {
     const seam = new T.Mesh(new T.TorusGeometry(0.521, 0.014, 6, 48), mat('#24150d'));
     seam.rotation.set(x, y, 0);
@@ -219,7 +219,7 @@ export function buildDesk(): Place & { screen: T.MeshBasicMaterial } {
 
   // Phone running the Slack bot
   const phone = new T.Group();
-  phone.position.set(2.7, 0.9, 0.75);
+  phone.position.set(3.4, 0.9, 0.95);
   phone.rotation.set(-0.2, -0.25, 0);
   g.add(phone);
   box(phone, 0.8, 1.5, 0.08, '#0b0f1a', 0, 0, 0, 0.08);
@@ -246,11 +246,11 @@ export function buildDesk(): Place & { screen: T.MeshBasicMaterial } {
     say(370, 'Hello bot', true);
     say(470, 'Hello there', false);
   }), 0, 0, 0.045);
-  box(g, 0.85, 0.08, 0.5, '#6a7690', 2.7, 0.17, 0.7);
+  box(g, 0.85, 0.08, 0.5, '#6a7690', 3.4, 0.17, 0.9);
 
-  plant(g, -3.45, 0.12, -1, 0.8);
-  [['#3b82f6', 1.3], ['#f59e0b', 1.15], ['#10b981', 1.2]].forEach(([color, w], i) => box(g, w as number, 0.17, 0.8, color as string, 3.2, 0.22 + i * 0.18, -1, 0.02));
-  cyl(g, 0.17, 0.15, 0.34, '#f472b6', 3.2, 0.84, -1);
+  plant(g, -3.65, 0.12, -1, 0.8);
+  [['#3b82f6', 1], ['#f59e0b', 0.85], ['#10b981', 0.9]].forEach(([color, w], i) => box(g, w as number, 0.17, 0.8, color as string, 3.6, 0.22 + i * 0.18, -1, 0.02));
+  cyl(g, 0.17, 0.15, 0.34, '#f472b6', 3.6, 0.84, -1);
 
   bake(g);
   g.scale.setScalar(0.8);

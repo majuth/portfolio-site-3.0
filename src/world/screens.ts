@@ -1,79 +1,17 @@
-import * as T from 'three';
+import type * as T from 'three';
 import { PROJECTS } from '../content';
 import type { Project } from '../content';
-import { WALL } from './layout';
-import { bake, box, FONT, loadImage, mat, picture, texture } from './kit';
+import { FONT, loadImage, texture } from './kit';
 
 type Draw = (c: CanvasRenderingContext2D) => void;
 const W = 1280, H = 746;
 
-/** The gallery wall: one poster per project, sized to fill the space. */
-export async function buildGallery(screen: T.MeshBasicMaterial) {
-  const group = new T.Group();
-  const wall = new T.Group();
-  box(wall, WALL.width, WALL.top + 0.55, 0.2, '#46569e', 0, (WALL.top - 0.55) / 2, WALL.z, 0.06);
-  box(wall, WALL.width, 0.24, 0.26, '#f1e6d6', 0, -0.36, WALL.z + 0.04, 0.03);
-  group.add(bake(wall));
-
-  const { x: half, bottom, top } = WALL.posters;
-  const ratio = 1.42, gap = 0.16;
-  // Try every number of columns and keep the one with the largest posters.
-  let cols = 1, width = 0;
-  for (let n = 1; n <= PROJECTS.length; n++) {
-    const rows = Math.ceil(PROJECTS.length / n);
-    const w = Math.min((half * 2 - gap * (n - 1)) / n, (((top - bottom) - gap * (rows - 1)) / rows) * ratio);
-    if (w > width + 0.001) { width = w; cols = n; }
-  }
-  const height = width / ratio, rows = Math.ceil(PROJECTS.length / cols);
-  const startY = (top + bottom) / 2 + ((rows - 1) * (height + gap)) / 2;
-
-  const posters = await Promise.all(PROJECTS.map(async (project, i) => {
-    const draw = await screenFor(project);
-    const full = texture(W, H, draw);
-    const row = Math.floor(i / cols), inRow = Math.min(cols, PROJECTS.length - row * cols);
-    const g = new T.Group();
-    g.position.set(((i % cols) - (inRow - 1) / 2) * (width + gap), startY - row * (height + gap), WALL.z + 0.16);
-    const frame = mat('#f1e6d6').clone();
-    box(g, width, height, 0.1, frame, 0, 0, 0, 0.03);
-    const pad = Math.min(0.09, width * 0.05);
-    picture(g, width - pad * 2, height - pad * 2, poster(project, full.image as HTMLCanvasElement), 0, 0, 0.056);
-    group.add(g);
-    return { id: project.id, g, frame, full, z: g.position.z };
-  }));
-
+/** What the monitor shows for each project. */
+export async function buildScreens(monitor: T.MeshBasicMaterial) {
+  const screens = new Map(await Promise.all(PROJECTS.map(async (p) => [p.id, texture(W, H, await screenFor(p))] as const)));
   return {
-    group,
-    show(id: string) {
-      for (const p of posters) {
-        const on = p.id === id;
-        p.g.position.z = p.z + (on ? 0.14 : 0);
-        p.g.scale.setScalar(on ? 1.07 : 1);
-        p.frame.color.set(on ? '#ffc46b' : '#f1e6d6');
-        p.frame.emissive.set(on ? '#ff9d2e' : '#000000');
-        p.frame.emissiveIntensity = 0.55;
-        if (on) { screen.map = p.full; screen.needsUpdate = true; }
-      }
-    },
+    show(id: string) { monitor.map = screens.get(id)!; monitor.needsUpdate = true; },
   };
-}
-
-/** Screen preview on top, name underneath. */
-function poster(project: Project, preview: HTMLCanvasElement) {
-  return texture(640, 450, (c) => {
-    c.fillStyle = project.color;
-    c.fillRect(0, 0, 640, 450);
-    if (!project.image && !DRAWN[project.id]) {
-      c.fillStyle = '#fff';
-      c.textAlign = 'center';
-      return fitText(c, project.name, 320, 225, 560, 330, 120);
-    }
-    const h = 306, sw = Math.min(W, (H * 640) / h);
-    const sh = (sw * h) / 640;
-    c.drawImage(preview, (W - sw) / 2, 0, sw, Math.min(H, sh), 0, 0, 640, h);
-    c.fillStyle = '#fff';
-    c.textAlign = 'center';
-    fitText(c, project.name, 320, 378, 590, 122, 64);
-  });
 }
 
 /** Centre text in a box, on one or two lines, as large as it will go. */

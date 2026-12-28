@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { PROJECTS, SKILL_GROUPS, STOP } from '../content';
 import { ICONS } from '../icons';
 import { BLOCKS, DESK } from './layout';
-import { fitText } from './gallery';
+import { fitText } from './screens';
 import { FONT, mat, rnd, texture } from './kit';
 
 const COLORS: Record<string, string> = {
@@ -60,11 +60,14 @@ export function buildBlocks() {
     if (project) {
       // At the desk: what this project was built with.
       const used = project.skills;
-      const scale = Math.min(portrait ? 0.92 : 1.15, 7.2 / used.length);
+      // One row on wide screens; phones stack two, so the blocks stay large.
+      const across = portrait && used.length > 3 ? Math.ceil(used.length / 2) : used.length;
+      const scale = Math.min(1.3, (portrait ? 4.1 : 6.7) / across), step = SIZE * scale;
       used.forEach((id, i) => {
         shown.add(id);
         const b = byId.get(id)!;
-        place(b, DESK.x + (portrait ? 0 : 0.2) + (i - (used.length - 1) / 2) * 1.02 * scale, portrait ? 1.3 : -0.51 + (SIZE * scale) / 2, DESK.z + 3.5, scale, portrait ? 0.12 : 0);
+        const row = Math.floor(i / across), inRow = Math.min(across, used.length - row * across);
+        place(b, DESK.x + ((i % across) - (inRow - 1) / 2) * 1.02 * scale, -0.51 + step / 2 + row * (step + 0.005), DESK.z + 3.2, scale);
       });
     } else {
       // On the platform: a whole group. From further away, the nearest one.
