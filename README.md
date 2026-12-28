@@ -10,7 +10,7 @@ Majuth's portfolio site, for www.majuth.com. A scrolling 3D world with normal, r
 ## Update the content
 
 Edit `src/content.ts`. All text, links, roles, projects and skills are there.
-To change the resume, replace `public/Majuth_Resume.pdf`. Keep the phone number out of it, since the file is public.
+To change the resume, replace `public/Majuth_Resume.pdf`.
 
 ## Publish to GitHub Pages
 
