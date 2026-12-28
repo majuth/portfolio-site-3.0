@@ -19,10 +19,10 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
 .fade { position: fixed; inset: 0; height: 100lvh; background: #1b1c4a; opacity: 0; pointer-events: none; z-index: 0; }
 
 /* Sections let clicks through to the scene behind them. */
-main { position: relative; z-index: 1; pointer-events: none; }
+main { position: relative; z-index: 1; pointer-events: none; overflow-x: clip; }
 main a, main button, main .card, main .sheet, main summary { pointer-events: auto; }
-section { position: relative; min-height: 170vh; }
-section.title { min-height: 130vh; }
+/* One screen of scrolling per stop, everywhere. */
+section { position: relative; min-height: 100vh; }
 section.contact { min-height: 100vh; min-height: 100svh; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
 h2 { font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
@@ -104,13 +104,13 @@ details li { margin-top: 6px; }
 /* Projects and skills */
 .panel { position: absolute; left: var(--edge); bottom: 60px; width: 380px; }
 .more { display: inline-block; margin-top: 14px; font-weight: 700; color: #3a3fb0; }
-.app section.steps { min-height: calc(100vh + var(--steps) * 65vh); }
-.app:not(.flat) .panel { display: grid; align-items: end; }
-/* A stack of cards: scrolling on slides the top one away, and up to two more peek out below. */
-.app:not(.flat) .panel .card { grid-area: 1 / 1; position: relative; transition: opacity .3s, transform .4s ease-in; }
-.app:not(.flat) .panel .card:not(.on) { opacity: 0; pointer-events: none; }
-.app:not(.flat) .panel .card.on { transition: opacity .12s, transform .3s ease-out; }
-.app:not(.flat) .panel .past { transform: translateY(-150px) rotate(-3deg); }
+.app section.steps { min-height: calc(var(--steps) * 100vh); }
+.app:not(.flat) .panel { display: grid; } /* cards share one size, like a real deck */
+/* A stack of cards. The top one moves up with the page, uncovering the next; up to two more peek out below.
+   --at is the scroll position in cards, so --d is 0 when a card is current and 1 when the next one is. */
+.app:not(.flat) .panel .card { --d: calc(var(--at, 0) - var(--i)); grid-area: 1 / 1; position: relative; transform: translateY(calc(max(0, var(--d)) * -100vh)) rotate(calc(max(0, var(--d)) * -5deg)); opacity: min(1 - (var(--d) - .2) * 3.4, (var(--d) + 1) * 50); display: flex; flex-direction: column; align-items: flex-start; }
+.app:not(.flat) .panel .more { margin-top: auto; padding-top: 14px; }
+.app:not(.flat) .panel .card:not(.on) { pointer-events: none; }
 .app:not(.flat) .panel::before, .app:not(.flat) .panel::after { content: ''; position: absolute; z-index: -1; height: 60px; border-radius: 20px; box-shadow: 0 10px 26px #0005; transition: transform .3s, opacity .3s; }
 .panel::before { left: 14px; right: 14px; bottom: -11px; background: #c3c9ea; }
 .panel::after { left: 28px; right: 28px; bottom: -22px; background: #8f97cf; }

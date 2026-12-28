@@ -67,8 +67,9 @@ A lit mailbox at the end of the road (not yet mocked up): email, LinkedIn, GitHu
 
 ### Cues to keep scrolling
 - **Filling progress:** the bar at the top on phones, or the current dot on desktop, fills with every bit of scrolling.
-- **Stacked cards:** in Projects and Skills, the next cards peek out below. The top one slides away on scroll, and the last card has nothing under it.
-- **Lanterns:** at the title and each role, the road ahead starts dark. After a short pause the lanterns light up in turn. With reduced motion they are always lit.
+- **Stacked cards:** in Projects and Skills, the next cards peek out below. The top one slides up with the page, and the last card has nothing under it.
+- **Lanterns:** at the title and each role, the road ahead starts dark. The lanterns light up in turn on arrival, and faster when scrolling. With reduced motion they are always lit.
+- **Even scrolling:** every stop, including each role, project and skill group, is exactly one screen of scrolling from the next.
 
 ## 3. How it works
 

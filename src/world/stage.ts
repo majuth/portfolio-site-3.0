@@ -171,7 +171,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       gallery.show(PROJECTS[T.MathUtils.clamp(stop - STOP.projects, 0, PROJECTS.length - 1)].id);
       blocksMoving = busy = true;
     }
-    if (lanterns(dt, stop, !jump && position === goal, still.matches)) busy = true;
+    if (lanterns(dt, position, still.matches)) busy = true;
     placeCamera();
     placeLabels();
     renderer.render(scene, camera);

@@ -4,11 +4,12 @@ import { LANDMARKS } from './layout';
 import { mat, texture } from './kit';
 
 const COUNT = 15;
-const PAUSE = 0.7; // Seconds of stillness before the way ahead lights up
-const PER_SECOND = 7;
+const DELAY = 0.15; // Seconds after arriving before the way ahead lights up by itself
+const PER_SECOND = 14;
+const BY_SCROLL = 14; // Scrolling on lights it too, all of it well before the view changes
 const DARK = new T.Color('#45447a'), LIT = new T.Color('#fff3d6'), GLOW = new T.Color('#ffc070');
 
-/** Lanterns along the road. Pausing lights the ones ahead in turn, to lead the visitor on. */
+/** Lanterns along the road. Arriving at a stop, or scrolling on from it, lights the ones ahead in turn. */
 export function buildLanterns(scene: T.Scene, curve: T.CatmullRomCurve3) {
   const post = new T.InstancedMesh(new T.CylinderGeometry(0.04, 0.05, 1, 8), mat('#2b2f55'), COUNT);
   const bulb = new T.InstancedMesh(new T.SphereGeometry(0.13, 14, 10), new T.MeshBasicMaterial({ toneMapped: false }), COUNT);
@@ -56,13 +57,14 @@ export function buildLanterns(scene: T.Scene, curve: T.CatmullRomCurve3) {
   }
 
   /** Returns true while the lights are changing. */
-  return function update(dt: number, stop: number, still: boolean, instant: boolean) {
-    if (stop !== at) { at = stop; front = passed(stop); waited = 0; }
-    if (still) waited += dt; else waited = 0;
-    if (instant) front = COUNT;
-    else if (waited > PAUSE) front = Math.min(COUNT, front + dt * PER_SECOND);
+  return function update(dt: number, position: number, instant: boolean) {
+    const stop = Math.round(position), start = passed(stop);
+    if (stop !== at) { at = stop; front = start; waited = 0; }
+    waited += dt;
+    if (waited > DELAY) front += dt * PER_SECOND;
+    front = instant ? COUNT : Math.min(COUNT, Math.max(front, start + (COUNT - start) * (position - stop) * BY_SCROLL));
     let changing = front < COUNT;
-    const k = instant ? 1 : 1 - Math.exp(-dt * 7);
+    const k = instant ? 1 : 1 - Math.exp(-dt * 10);
     for (let i = 0; i < COUNT; i++) {
       const goal = i < Math.floor(front) ? 1 : 0;
       if (Math.abs(goal - level[i]) > 0.01) changing = true;

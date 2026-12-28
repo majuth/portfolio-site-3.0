@@ -22,9 +22,15 @@ export default function App() {
       const position = stopAt(holds, window.scrollY);
       setActive(Math.round(position));
       stage.current?.goTo(position);
+      moveCards();
       // Set directly, so the progress bars can follow every pixel without re-rendering.
       fills(window.scrollY).forEach((fill, i) => document.querySelectorAll<HTMLElement>(`[data-fill="${i}"]`).forEach((el) => el.style.setProperty('--fill', `${(fill * 100).toFixed(1)}%`)));
     };
+    const moveCards = () => document.querySelectorAll<HTMLElement>('[data-steps]').forEach((el) => {
+      const last = Number(el.dataset.steps) - 1;
+      const through = -el.getBoundingClientRect().top / (el.offsetHeight - window.innerHeight);
+      el.style.setProperty('--at', (Math.min(1, Math.max(0, through)) * last).toFixed(4));
+    });
     const measure = () => { holds = measureHolds(); fills = measureFills(MENU.map((m) => m.id)); onScroll(); };
     // Section heights change when fonts load or "More" is opened.
     const observer = new ResizeObserver(measure);
@@ -196,7 +202,7 @@ function Steps({ id, title, first, active, cards }: { id: string; title: string;
     const el = section.current!;
     if (i === current || el.closest('.flat')) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + ((el.offsetHeight - window.innerHeight) * (i + 0.5)) / cards.length);
+    window.scrollTo(0, top + ((el.offsetHeight - window.innerHeight) * i) / Math.max(1, cards.length - 1));
   };
   return (
     <section ref={section} id={id} data-stop={first} data-steps={cards.length} className={`steps ${id}`} style={{ '--steps': cards.length } as CSSProperties}>
@@ -204,7 +210,7 @@ function Steps({ id, title, first, active, cards }: { id: string; title: string;
         <div className="copy"><h2>{title}</h2></div>
         <div className={`panel left-${Math.min(2, cards.length - 1 - current)}`}>
           {cards.map((card, i) => (
-            <article key={card.key} className={i === current ? 'card on' : i < current ? 'card past' : 'card'} style={{ zIndex: cards.length - i }} onFocus={() => reveal(i)}>
+            <article key={card.key} className={i === current ? 'card on' : 'card'} style={{ zIndex: cards.length - i, '--i': i } as CSSProperties} onFocus={() => reveal(i)}>
               {card.body}
             </article>
           ))}
