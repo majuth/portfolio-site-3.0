@@ -93,7 +93,7 @@ export function buildScenery(scene: T.Scene, light: boolean) {
   scene.add(post, bulb, pool);
 
   // Forest, kept clear of the road, the room, the desk and the camera's path
-  const spots: [number, number, number][] = [[-10.5, 19, 2.3], [-8.2, 15.5, 1.6], [10.8, 18.5, 2.5], [8.6, 14.5, 1.7], [-6, 8, 1.2], [6.3, 6, 1.3]];
+  const spots: [number, number, number][] = [[-10.5, 19, 2.3], [-8.2, 15.5, 1.6], [10.8, 18.5, 2.5], [8.6, 14.5, 1.7], [-6, 8, 1.2], [10.5, 5, 1.3]];
   const tries = light ? 150 : 230;
   for (let i = 0; i < tries; i++) {
     const x = (rnd(i) - 0.5) * 84, z = 26 - rnd(i + 500) * 76;

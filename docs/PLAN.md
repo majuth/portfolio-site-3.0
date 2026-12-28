@@ -34,20 +34,19 @@ All of it lives in one file, `src/content.ts`, so future updates never touch the
 - Course Union Year Rep: 30+ events for 1,000+ students.
 - Paper → resume, laptop → LinkedIn, bookshelf → GitHub.
 
-### Experience road, oldest to newest
+### Experience road, newest to oldest
 Four landmarks. Each card shows one or two results, with "More" for the rest.
 
 | Landmark | Role and dates | Lead with | Tags |
 |---|---|---|---|
-| Ryerson Computing & Communication Services | Full Stack Developer Intern, Jun to Aug 2020 | 10+ Google Workspace scripts, 15+ support pages | JavaScript, Adobe AEM |
-| Ontario Ministry (OPS) | Systems Developer Intern, Sep to Dec 2020 | 50+ spreadsheets turned into Power BI statistics | PowerShell, SQL, Power BI |
-| | Software Developer Intern, Jan to Apr 2022 | Site speed and API performance up 20%, 12+ UI elements | React, Node.js, Bootstrap |
+| Shopify | Software Engineer II, Aug 2025 to now | 20 million daily queries, p95 latency 450ms → 160ms | gRPC, Protobuf, MySQL, GraphQL, Rails |
+| | Software Engineer Intern, Jan to Aug 2025 | Corruption detection and healing for billions of products | Ruby, Playwright |
 | TD Bank | Software Engineer Intern, May to Aug 2022 | Reward partner menus in an app with 5+ million Android users | Kotlin, Java, XML, Figma |
-| Shopify | Software Engineer Intern, Jan to Aug 2025 | Corruption detection and healing for billions of products | Ruby, Playwright |
-| | Software Engineer II, Aug 2025 to now | 20 million daily queries, p95 latency 450ms → 160ms | gRPC, Protobuf, MySQL, GraphQL, Rails |
+| Ontario Ministry (OPS) | Software Developer Intern, Jan to Apr 2022 | Site speed and API performance up 20%, 12+ UI elements | React, Node.js, Bootstrap |
+| | Systems Developer Intern, Sep to Dec 2020 | 50+ spreadsheets turned into Power BI statistics | PowerShell, SQL, Power BI |
+| Ryerson Computing & Communication Services | Full Stack Developer Intern, Jun to Aug 2020 | 10+ Google Workspace scripts, 15+ support pages | JavaScript, Adobe AEM |
 
-Shopify is the largest building and the finale. Its second card leads with 450 → 160ms.
-The menu has a "Latest role" shortcut straight to it.
+Shopify is the largest building and the first stop. Its first card leads with 450 → 160ms.
 
 ### Projects desk
 

@@ -6,10 +6,10 @@ export const ROOM = { x: -34, z: 10 };
 export const DESK = { x: 0, z: -43 };
 export const MAILBOX = { x: 19, z: -40 };
 export const LANDMARKS: Record<LandmarkId, { x: number; z: number; scale: number }> = {
-  rccs: { x: -4.4, z: 1, scale: 1 },
-  ops: { x: 5, z: -5, scale: 1 },
-  td: { x: -5.2, z: -13, scale: 1.05 },
-  shopify: { x: 5.8, z: -22, scale: 1.3 },
+  shopify: { x: 5.8, z: 0, scale: 1.3 },
+  td: { x: -5.2, z: -8, scale: 1.05 },
+  ops: { x: 5, z: -15.5, scale: 1 },
+  rccs: { x: -4.8, z: -23.5, scale: 1 },
 };
 export const ROAD: [number, number][] = [[0, 34], [-0.6, 22], [-0.6, 13], [-1, 4], [1.4, -3], [-1.6, -12], [2, -21], [-0.6, -29], [0, -37]];
 
@@ -37,7 +37,7 @@ export function shots(portrait: boolean): Shot[] {
     const side = second ? x * 0.22 : 0;
     list.push(portrait
       ? { from: [x * 0.3 + side, 5.2, z + 19 * near], to: [x * 0.8, -0.9 * scale, z], fov: 40, moon: [14, 34] }
-      : { from: [side, 3.4 * near, z + 11 * near], to: [x * 0.42 + side * 0.6, 1.6 * scale, z], fov: 44, moon: [x > 0 ? -22 : 24, 21] });
+      : { from: [side, 3.4 * near, z + 11 * near], to: [x * 0.42 + side * 0.6, 1.6 * scale, z], fov: 44, moon: [x > 0 ? -7 : 24, 21] });
   });
   list.push(portrait
     ? { from: [0, 6.6, DESK.z + 22], to: [0, 0.9, DESK.z], fov: 38, moon: [-40, 60] }

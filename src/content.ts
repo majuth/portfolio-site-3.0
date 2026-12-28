@@ -44,60 +44,26 @@ export interface Role {
   tags: string[];
 }
 
-/** Oldest first: this is the order they appear along the road. */
+/** Newest first: this is the order they appear along the road. */
 export const ROLES: Role[] = [
   {
-    id: 'rccs-2020',
-    landmark: 'rccs',
-    company: 'Ryerson Computing & Communication Services',
-    title: 'Full Stack Developer Intern',
-    dates: 'Jun to Aug 2020',
+    id: 'shopify-swe2',
+    landmark: 'shopify',
+    company: 'Shopify',
+    title: 'Software Engineer II',
+    dates: 'Aug 2025 to now',
     stats: [
-      { value: '10+', label: 'Workspace scripts' },
-      { value: '15+', label: 'support pages' },
+      { value: '20M', label: 'queries a day' },
+      { value: '450 → 160ms', label: 'p95 latency' },
     ],
-    summary: 'Extended Google Workspace apps with JavaScript scripts built on the Workspace API.',
-    more: ['Developed client support pages for Ryerson Google Workspace using Adobe AEM.'],
-    tags: ['JavaScript', 'Adobe AEM'],
-  },
-  {
-    id: 'ops-2020',
-    landmark: 'ops',
-    company: 'Ontario Ministry of Government and Consumer Services',
-    title: 'Systems Developer Intern',
-    dates: 'Sep to Dec 2020',
-    stats: [{ value: '50+', label: 'spreadsheets into Power BI' }],
-    summary: 'Consolidated scattered data into spreadsheets that fed advanced statistics in Power BI.',
-    more: ['Maintained PowerShell scripts that read Microsoft SQL data and generated Power BI reports.'],
-    tags: ['PowerShell', 'SQL Server', 'Power BI'],
-  },
-  {
-    id: 'ops-2022',
-    landmark: 'ops',
-    company: 'Ontario Ministry of Government and Consumer Services',
-    title: 'Software Developer Intern',
-    dates: 'Jan to Apr 2022',
-    stats: [
-      { value: '20%', label: 'better speed and API performance' },
-      { value: '12+', label: 'UI elements' },
-    ],
-    summary: 'Developed a full-stack React website with scalable UI elements in Bootstrap and CSS.',
-    more: ['Improved site speed and API performance through back-end work in Node.js.'],
-    tags: ['React', 'Node.js', 'Bootstrap', 'CSS'],
-  },
-  {
-    id: 'td-2022',
-    landmark: 'td',
-    company: 'TD Bank',
-    title: 'Software Engineer Intern',
-    dates: 'May to Aug 2022',
-    stats: [{ value: '5M+', label: 'Android users of the app' }],
-    summary: "Developed reward partner menus for TD's Android banking app.",
+    summary: 'Owned the migration of Shop app product loading to a gRPC endpoint, using pipeline batching to optimize queries.',
     more: [
-      'Implemented and tested modern mobile UI with designers and QA, using Figma.',
-      'Worked with the back-end team to integrate secure, efficient REST APIs.',
+      'Built the hydration components of a Ruby gem that unified product loading for 8+ services.',
+      'Led a no-downtime migration of product measurements into a dedicated MySQL table serving 4 million+ merchants.',
+      'Batched up to 2,048 serial queries into one, helping raise the limit from 100 to 2,048 variants per product.',
+      'Moved product caching to Rails cache, cutting caching costs by over 30%.',
     ],
-    tags: ['Kotlin', 'Java', 'XML', 'Figma', 'REST'],
+    tags: ['Ruby', 'Rails', 'gRPC', 'Protobuf', 'MySQL', 'GraphQL', 'REST'],
   },
   {
     id: 'shopify-intern',
@@ -118,23 +84,57 @@ export const ROLES: Role[] = [
     tags: ['Ruby', 'Background Jobs', 'Playwright'],
   },
   {
-    id: 'shopify-swe2',
-    landmark: 'shopify',
-    company: 'Shopify',
-    title: 'Software Engineer II',
-    dates: 'Aug 2025 to now',
-    stats: [
-      { value: '20M', label: 'queries a day' },
-      { value: '450 → 160ms', label: 'p95 latency' },
-    ],
-    summary: 'Owned the migration of Shop app product loading to a gRPC endpoint, using pipeline batching to optimize queries.',
+    id: 'td-2022',
+    landmark: 'td',
+    company: 'TD Bank',
+    title: 'Software Engineer Intern',
+    dates: 'May to Aug 2022',
+    stats: [{ value: '5M+', label: 'Android users of the app' }],
+    summary: "Developed reward partner menus for TD's Android banking app.",
     more: [
-      'Built the hydration components of a Ruby gem that unified product loading for 8+ services.',
-      'Led a no-downtime migration of product measurements into a dedicated MySQL table serving 4 million+ merchants.',
-      'Batched up to 2,048 serial queries into one, helping raise the limit from 100 to 2,048 variants per product.',
-      'Moved product caching to Rails cache, cutting caching costs by over 30%.',
+      'Implemented and tested modern mobile UI with designers and QA, using Figma.',
+      'Worked with the back-end team to integrate secure, efficient REST APIs.',
     ],
-    tags: ['Ruby', 'Rails', 'gRPC', 'Protobuf', 'MySQL', 'GraphQL', 'REST'],
+    tags: ['Kotlin', 'Java', 'XML', 'Figma', 'REST'],
+  },
+  {
+    id: 'ops-2022',
+    landmark: 'ops',
+    company: 'Ontario Ministry of Government and Consumer Services',
+    title: 'Software Developer Intern',
+    dates: 'Jan to Apr 2022',
+    stats: [
+      { value: '20%', label: 'better speed and API performance' },
+      { value: '12+', label: 'UI elements' },
+    ],
+    summary: 'Developed a full-stack React website with scalable UI elements in Bootstrap and CSS.',
+    more: ['Improved site speed and API performance through back-end work in Node.js.'],
+    tags: ['React', 'Node.js', 'Bootstrap', 'CSS'],
+  },
+  {
+    id: 'ops-2020',
+    landmark: 'ops',
+    company: 'Ontario Ministry of Government and Consumer Services',
+    title: 'Systems Developer Intern',
+    dates: 'Sep to Dec 2020',
+    stats: [{ value: '50+', label: 'spreadsheets into Power BI' }],
+    summary: 'Consolidated scattered data into spreadsheets that fed advanced statistics in Power BI.',
+    more: ['Maintained PowerShell scripts that read Microsoft SQL data and generated Power BI reports.'],
+    tags: ['PowerShell', 'SQL Server', 'Power BI'],
+  },
+  {
+    id: 'rccs-2020',
+    landmark: 'rccs',
+    company: 'Ryerson Computing & Communication Services',
+    title: 'Full Stack Developer Intern',
+    dates: 'Jun to Aug 2020',
+    stats: [
+      { value: '10+', label: 'Workspace scripts' },
+      { value: '15+', label: 'support pages' },
+    ],
+    summary: 'Extended Google Workspace apps with JavaScript scripts built on the Workspace API.',
+    more: ['Developed client support pages for Ryerson Google Workspace using Adobe AEM.'],
+    tags: ['JavaScript', 'Adobe AEM'],
   },
 ];
 
@@ -197,7 +197,7 @@ export const MAIN_BLOCKS = ['Ruby', 'Rails', 'Python', 'TypeScript', 'JavaScript
 
 /** Where a skill was used, worked out from the roles and projects above. */
 export function usedIn(skill: string): string[] {
-  const roles = [...ROLES].reverse().filter((r) => r.tags.includes(skill)).map((r) => (r.landmark === 'ops' ? 'Ontario Ministry' : r.landmark === 'rccs' ? 'Ryerson CCS' : r.company));
+  const roles = ROLES.filter((r) => r.tags.includes(skill)).map((r) => (r.landmark === 'ops' ? 'Ontario Ministry' : r.landmark === 'rccs' ? 'Ryerson CCS' : r.company));
   const projects = PROJECTS.filter((p) => p.skills.includes(skill)).map((p) => p.name);
   return [...new Set([...roles, ...projects])];
 }

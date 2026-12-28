@@ -102,9 +102,7 @@ function Header({ active }: { active: number }) {
       <div className="progress" aria-hidden="true">{MENU.map((m, i) => <i key={m.id} className={i <= current ? 'on' : ''} />)}</div>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <nav id="menu" hidden={!open} aria-label="Main">
-        {MENU.slice(0, 3).map((m) => <a key={m.id} href={`#${m.id}`} onClick={() => setOpen(false)}>{m.label}</a>)}
-        <a className="sub" href={`#${ROLES[ROLES.length - 1].id}`} onClick={() => setOpen(false)}>Latest role</a>
-        {MENU.slice(3).map((m) => <a key={m.id} href={`#${m.id}`} onClick={() => setOpen(false)}>{m.label}</a>)}
+                {MENU.map((m) => <a key={m.id} href={`#${m.id}`} onClick={() => setOpen(false)}>{m.label}</a>)}
         <a href={LINKS.resume} {...external}>Resume (PDF)</a>
       </nav>
       <nav className={active === 0 ? 'dots hidden' : 'dots'} aria-label="Sections">
