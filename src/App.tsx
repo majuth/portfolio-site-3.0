@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP } from './content';
-import { measureFills, measureHolds, stopAt } from './scroll';
+import { measureFills, measureHolds, stopAt, wayAt } from './scroll';
 import type { Hold } from './scroll';
 import type { Stage } from './world/stage';
 
@@ -21,7 +21,7 @@ export default function App() {
     const onScroll = () => {
       const position = stopAt(holds, window.scrollY);
       setActive(Math.round(position));
-      stage.current?.goTo(position);
+      stage.current?.goTo(position, wayAt(holds, window.scrollY));
       moveCards();
       // Set directly, so the progress bars can follow every pixel without re-rendering.
       fills(window.scrollY).forEach((fill, i) => document.querySelectorAll<HTMLElement>(`[data-fill="${i}"]`).forEach((el) => el.style.setProperty('--fill', `${(fill * 100).toFixed(1)}%`)));

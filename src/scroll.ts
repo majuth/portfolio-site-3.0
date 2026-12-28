@@ -1,6 +1,6 @@
 export interface Hold { stop: number; start: number; end: number }
 
-/** Every stop is one screen of scrolling from the next. Sections with data-steps contain that many stops. */
+/** A stop holds while its section is pinned, then takes one screen of scrolling to reach the next. Sections with data-steps contain that many stops. */
 export function measureHolds(): Hold[] {
   const vh = window.innerHeight;
   return [...document.querySelectorAll<HTMLElement>('[data-stop]')].flatMap((el) => {
@@ -40,4 +40,12 @@ export function stopAt(holds: Hold[], scrollY: number): number {
     }
   }
   return holds[holds.length - 1].stop;
+}
+
+/** The nearest stop plus how far its pause has been scrolled. Grows steadily down the page. */
+export function wayAt(holds: Hold[], scrollY: number): number {
+  const p = scrollY + window.innerHeight / 2, stop = Math.round(stopAt(holds, scrollY));
+  const hold = holds.find((h) => h.stop === stop);
+  if (!hold) return 0;
+  return stop + (p <= hold.start ? 0 : p >= hold.end ? 1 : (p - hold.start) / (hold.end - hold.start));
 }

@@ -10,7 +10,8 @@ import type { Shot } from './layout';
 import type { Anchors } from './kit';
 
 export interface Stage {
-  goTo(position: number): void;
+  /** `way` is the stop plus how far its pause has been scrolled; it drives the lanterns. */
+  goTo(position: number, way: number): void;
   jumpTo(position: number): void;
   dispose(): void;
 }
@@ -68,7 +69,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
   const clickable = [...room.hits, ...mailbox.hits];
 
   let list: Shot[] = [], framed = FRAMED.landscape, width = 1, height = 1;
-  let position = 0, goal = 0, jump = 0; // jump: 0 none, >0 fading out, <0 fading in
+  let position = 0, goal = 0, way = 0, jump = 0; // jump: 0 none, >0 fading out, <0 fading in
   let blocksMoving = true, shown = -1, frame = 0, last = 0;
   const pointer = { x: 0, y: 0, atX: 0, atY: 0 };
   const from = new T.Vector3(), to = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3();
@@ -171,7 +172,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
       gallery.show(PROJECTS[T.MathUtils.clamp(stop - STOP.projects, 0, PROJECTS.length - 1)].id);
       blocksMoving = busy = true;
     }
-    if (lanterns(dt, position, still.matches)) busy = true;
+    if (lanterns(dt, way, still.matches)) busy = true;
     placeCamera();
     placeLabels();
     renderer.render(scene, camera);
@@ -230,8 +231,9 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
   resize();
 
   return {
-    goTo(next) {
+    goTo(next, nextWay) {
       goal = next;
+      way = nextWay;
       // Long jumps from the menu cut through a fade instead of racing past everything.
       if (!jump && Math.abs(view(goal) - view(position)) > 1.7) jump = 1;
       wake();
