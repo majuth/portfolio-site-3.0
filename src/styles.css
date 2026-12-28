@@ -109,7 +109,7 @@ details li { margin-top: 6px; }
 .app:not(.flat) .panel { display: grid; } /* cards share one size, like a real deck */
 /* A stack of cards. The top one moves up with the page, uncovering the next; up to two more peek out below.
    --at is the scroll position in cards, so --d is 0 when a card is current and 1 when the next one is. */
-.app:not(.flat) .panel .card { --d: calc(var(--at, 0) - var(--i)); grid-area: 1 / 1; position: relative; transform: translateY(calc(max(0, var(--d)) * -100vh)) rotate(calc(max(0, var(--d)) * -5deg)); opacity: min(1 - (var(--d) - .33) * 5, (var(--d) + 1) * 50); display: flex; flex-direction: column; align-items: flex-start; }
+.app:not(.flat) .panel .card { will-change: transform; --d: calc(var(--at, 0) - var(--i)); grid-area: 1 / 1; position: relative; transform: translateY(calc(max(0, var(--d)) * -100vh)) rotate(calc(max(0, var(--d)) * -5deg)); opacity: min(1 - (var(--d) - .33) * 5, (var(--d) + 1) * 50); display: flex; flex-direction: column; align-items: flex-start; }
 .app:not(.flat) .panel .more { margin-top: auto; padding-top: 14px; }
 .app:not(.flat) .panel .card:not(.on) { pointer-events: none; }
 .app:not(.flat) .panel::before, .app:not(.flat) .panel::after { content: ''; position: absolute; z-index: -1; height: 60px; border-radius: 20px; box-shadow: 0 10px 26px #0005; transition: transform .3s, opacity .3s; }

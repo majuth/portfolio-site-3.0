@@ -138,9 +138,11 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     }
   }
 
+  let resting = true;
   function tick(now: number) {
     frame = 0;
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    // After a rest, start with a normal frame instead of counting the time spent still.
+    const dt = resting ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
     last = now;
     let busy = false;
 
@@ -176,6 +178,7 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
     placeCamera();
     placeLabels();
     renderer.render(scene, camera);
+    resting = !busy;
     if (busy) wake();
   }
   /** Position counted in different views, since every project shares one. */
@@ -232,10 +235,12 @@ export async function createStage(canvas: HTMLCanvasElement, fade: HTMLElement, 
 
   return {
     goTo(next, nextWay) {
+      const leap = Math.abs(view(next) - view(goal));
       goal = next;
       way = nextWay;
       // Long jumps from the menu cut through a fade instead of racing past everything.
-      if (!jump && Math.abs(view(goal) - view(position)) > 1.7) jump = 1;
+      // Only for one big leap: a fast flick arrives as many small steps.
+      if (!jump && leap > 1.7) jump = 1;
       wake();
     },
     jumpTo(next) { position = goal = next; jump = 0; wake(); },

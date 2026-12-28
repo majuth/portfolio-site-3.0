@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ABOUT, LINKS, MENU, PERSON, PROJECTS, ROLES, SKILL_GROUPS, STOP } from './content';
-import { measureFills, measureHolds, stepAt, stopAt, wayAt } from './scroll';
+import { measureFills, measureHolds, measureScreen, measureSteps, stopAt, wayAt } from './scroll';
 import type { Hold } from './scroll';
 import type { Stage } from './world/stage';
 
@@ -16,18 +16,28 @@ export default function App() {
 
   useEffect(() => {
     let holds: Hold[] = [];
+    let steps: ReturnType<typeof measureSteps> = [];
+    let bars: HTMLElement[] = [];
     let fills = (_: number): number[] => [];
     let cancelled = false;
     const onScroll = () => {
       const position = stopAt(holds, window.scrollY);
       setActive(Math.round(position));
       stage.current?.goTo(position, wayAt(holds, window.scrollY));
-      moveCards();
+      for (const { el, at } of steps) set(el, '--at', at(window.scrollY).toFixed(4));
       // Set directly, so the progress bars can follow every pixel without re-rendering.
-      fills(window.scrollY).forEach((fill, i) => document.querySelectorAll<HTMLElement>(`[data-fill="${i}"]`).forEach((el) => el.style.setProperty('--fill', `${(fill * 100).toFixed(1)}%`)));
+      const filled = fills(window.scrollY);
+      for (const el of bars) set(el, '--fill', `${(filled[Number(el.dataset.fill)] * 100).toFixed(1)}%`);
     };
-    const moveCards = () => document.querySelectorAll<HTMLElement>('[data-steps]').forEach((el) => el.style.setProperty('--at', stepAt(el).toFixed(4)));
-    const measure = () => { holds = measureHolds(); fills = measureFills(MENU.map((m) => m.id)); onScroll(); };
+    const set = (el: HTMLElement, name: string, value: string) => { if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value); };
+    const measure = () => {
+      measureScreen();
+      holds = measureHolds();
+      steps = measureSteps();
+      fills = measureFills(MENU.map((m) => m.id));
+      bars = [...document.querySelectorAll<HTMLElement>('[data-fill]')];
+      onScroll();
+    };
     // Section heights change when fonts load or "More" is opened.
     const observer = new ResizeObserver(measure);
     observer.observe(document.querySelector('main')!);
