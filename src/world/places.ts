@@ -153,15 +153,16 @@ export async function buildRoom(): Promise<Place> {
 
 export async function buildLandmarks(): Promise<T.Group> {
   const all = new T.Group();
-  const looks: Record<LandmarkId, { logo: string; color: string; crop: boolean }> = {
-    rccs: { logo: 'ryerson', color: '#4f7cff', crop: false },
-    ops: { logo: 'ops', color: '#2fb8a6', crop: false },
-    td: { logo: 'td', color: '#38b45a', crop: true },
-    shopify: { logo: 'shopify', color: '#95bf47', crop: true },
+  // Some logo files are wide: symbol is the width in pixels of the mark on the left.
+  const looks: Record<LandmarkId, { logo: string; color: string; symbol?: number }> = {
+    rccs: { logo: 'ryerson', color: '#4f7cff' },
+    ops: { logo: 'ops', color: '#2fb8a6' },
+    td: { logo: 'td', color: '#38b45a', symbol: 263 },
+    shopify: { logo: 'shopify', color: '#95bf47', symbol: 173 },
   };
   const windowGlow = mat('#ffe9a8', { emissive: '#ffd26b', emissiveIntensity: 0.9 });
   await Promise.all((Object.keys(looks) as LandmarkId[]).map(async (id) => {
-    const { logo, color, crop } = looks[id], { x, z, scale } = LANDMARKS[id];
+    const { logo, color, symbol } = looks[id], { x, z, scale } = LANDMARKS[id];
     const image = await loadImage(`images/${logo}.png`);
     const g = new T.Group();
     cyl(g, 1.9, 2.1, 0.35, '#3a4380', 0, 0.17, 0, 8);
@@ -176,12 +177,9 @@ export async function buildLandmarks(): Promise<T.Group> {
     picture(g, 1.3, 1.3, texture(512, 512, (c) => {
       c.fillStyle = '#fff';
       c.fillRect(0, 0, 512, 512);
-      // The TD and Shopify files are wide, with the symbol on the left.
-      if (crop) c.drawImage(image, 0, 0, image.height, image.height, 76, 76, 360, 360);
-      else {
-        const k = Math.min(472 / image.width, 472 / image.height);
-        c.drawImage(image, 256 - (image.width * k) / 2, 256 - (image.height * k) / 2, image.width * k, image.height * k);
-      }
+      const w = symbol ?? image.width, h = image.height, room = symbol ? 380 : 472;
+      const k = Math.min(room / w, room / h);
+      c.drawImage(image, 0, 0, w, h, 256 - (w * k) / 2, 256 - (h * k) / 2, w * k, h * k);
     }), 0.12, 1.75, 0.31);
     bake(g);
     g.position.set(x, -0.6, z);
